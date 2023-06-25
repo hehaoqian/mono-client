@@ -47,6 +47,7 @@ from error import NoManifestException, ManifestParseError
 import platform_utils
 import progress
 from repo_trace import Trace
+from typing import Optional
 
 from git_refs import GitRefs, HEAD, R_HEADS, R_TAGS, R_PUB, R_M, R_WORKTREE_M
 
@@ -126,6 +127,14 @@ def _ProjectHooks():
             os.path.join(d, x) for x in platform_utils.listdir(d)
         ]
     return _project_hook_list
+
+
+class MergeRequest:
+    def __init__(self, id: int, project: "Project", source_branch: str, target_branch: str):
+        self.id = id
+        self.project = project
+        self.source_branch = source_branch
+        self.target_branch = target_branch
 
 
 class DownloadedChange(object):
@@ -757,6 +766,27 @@ class Project(object):
         """Get the configuration for a single branch."""
         return self.config.GetBranch(name)
 
+    def UpdateCode(self, branch_name: str) -> None:
+        GitCommand(self, ["fetch"])
+        checkout_is_success = GitCommand(
+            self,
+            ["checkout", branch_name],
+            capture_stdout=True,
+            capture_stderr=True,
+        ).Wait() == 0
+
+        assert checkout_is_success, f"Failed to checkout branch {branch_name}"
+
+        return (
+            GitCommand(
+                self,
+                ["pull"],
+                capture_stdout=True,
+                capture_stderr=True,
+            ).Wait()
+            == 0
+        )
+
     def GetBranches(self):
         """Get all existing local branches."""
         current = self.CurrentBranch
@@ -1143,7 +1173,7 @@ class Project(object):
         if opts:
             ref_spec = ref_spec + "%" + ",".join(opts)
         cmd.append(ref_spec)
-
+        cmd = 'push -f -o merge_request.create -o merge_request.label=monorepo origin HEAD'.split(" ")
         if GitCommand(self, cmd, bare=True).Wait() != 0:
             raise UploadError("Upload failed")
 
@@ -1658,6 +1688,28 @@ class Project(object):
             patch_id,
             self.bare_git.rev_parse("FETCH_HEAD"),
         )
+
+    def DownloadMergeRequest(self, merge_request_iid: int) -> Optional[MergeRequest]:
+        import gitlab
+
+        gl = gitlab.Gitlab('https://jihulab.com', private_token='_EHkTkiVjz9NZriccdjB')
+        project = gl.projects.get('test-mono/repo2')
+
+        try:
+            mr = project.mergerequests.get(merge_request_iid)
+            return MergeRequest(
+                id=mr.id,
+                project=self,
+                source_branch=mr.source_branch,
+                target_branch=mr.target_branch,
+            )
+        except gitlab.exceptions.GitlabGetError as err:
+            print(
+                "error: %s: Failed to get merge request: %s. %s"
+                % (self.RelPath(local=False), merge_request_iid, err),
+                file=sys.stderr,
+            )
+            return None
 
     def DeleteWorktree(self, quiet=False, force=False):
         """Delete the source checkout and any other housekeeping tasks.

@@ -1,0 +1,4 @@
+--index-url=https://mirrors.aliyun.com/pypi/simple
+
+# 为了支持 Python3.6, 这里使用较低的 2.x 版本
+python-gitlab==2.10.0
