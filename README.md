@@ -17,6 +17,6 @@ You can install it manually as well as it's a single script.
 ```sh
 $ mkdir -p ~/.bin
 $ PATH="${HOME}/.bin:${PATH}"
-$ curl https://jihulab.com/gitlab-cn/mono-client/-/raw/main-jh/repo?inline=false > ~/.bin/mono
+$ curl https://jihulab.com/gitlab-cn/mono-client/-/raw/main-jh/mono?inline=false > ~/.bin/mono
 $ chmod a+rx ~/.bin/mono
 ```

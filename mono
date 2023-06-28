@@ -141,7 +141,7 @@ if __name__ == '__main__':
 #
 REPO_URL = os.environ.get('REPO_URL', None)
 if not REPO_URL:
-  REPO_URL = 'https://jihulab.com/test-mono/mono'
+  REPO_URL = 'https://jihulab.com/gitlab-cn/mono-client'
 REPO_REV = os.environ.get('REPO_REV')
 if not REPO_REV:
   REPO_REV = 'main-jh'
