@@ -1,0 +1,39 @@
+stages:
+  - "Test"
+
+.test:
+  stage: "Test"
+  script:
+    - python -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple 
+    - python -m pip install tox tox-gh-actions -i https://pypi.tuna.tsinghua.edu.cn/simple 
+    - tox -e $TOX_PY_VERSION
+
+test-py3.6:
+  extends: ".test"
+  image: "python:3.6"
+  variables:
+    TOX_PY_VERSION: "py36"
+
+test-py3.7:
+  extends: ".test"
+  image: "python:3.7"
+  variables:
+    TOX_PY_VERSION: "py37"
+
+test-py3.8:
+  extends: ".test"
+  image: "python:3.8"
+  variables:
+    TOX_PY_VERSION: "py38"
+
+test-py3.9:
+  extends: ".test"
+  image: "python:3.9"
+  variables:
+    TOX_PY_VERSION: "py39"
+
+test-py3.10:
+  extends: ".test"
+  image: "python:3.10"
+  variables:
+    TOX_PY_VERSION: "py310"

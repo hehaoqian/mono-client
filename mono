@@ -141,10 +141,10 @@ if __name__ == '__main__':
 #
 REPO_URL = os.environ.get('REPO_URL', None)
 if not REPO_URL:
-  REPO_URL = 'https://gerrit.googlesource.com/git-repo'
+  REPO_URL = 'https://jihulab.com/gitlab-cn/mono-client'
 REPO_REV = os.environ.get('REPO_REV')
 if not REPO_REV:
-  REPO_REV = 'stable'
+  REPO_REV = 'main-jh'
 # URL to file bug reports for repo tool issues.
 BUG_URL = 'https://issues.gerritcodereview.com/issues/new?component=1370071'
 
@@ -401,8 +401,9 @@ def InitParser(parser, gitc_init=False):
                    help='repo branch or revision ($REPO_REV)')
   group.add_option('--repo-branch', dest='repo_rev',
                    help=optparse.SUPPRESS_HELP)
+  # NOTE(luzhiyuan) Default 'False' because GPG verified tags are not supported on GitLab.
   group.add_option('--no-repo-verify',
-                   dest='repo_verify', default=True, action='store_false',
+                   dest='repo_verify', default=False, action='store_false',
                    help='do not verify repo source code')
 
   # Other.
@@ -536,9 +537,6 @@ class CloneFailure(Exception):
 def check_repo_verify(repo_verify, quiet=False):
   """Check the --repo-verify state."""
   if not repo_verify:
-    print('repo: warning: verification of repo code has been disabled;\n'
-          'repo will not be able to verify the integrity of itself.\n',
-          file=sys.stderr)
     return False
 
   if NeedSetupGnuPG():

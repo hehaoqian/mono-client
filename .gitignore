@@ -8,6 +8,7 @@ __pycache__
 /repoc
 /.tox
 /.venv
+venv
 
 # PyCharm related
 /.idea/
