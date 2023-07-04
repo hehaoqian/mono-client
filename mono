@@ -622,7 +622,7 @@ def _Init(args, gitc_init=False):
     remote_ref, rev = check_repo_rev(dst, rev, opt.repo_verify, quiet=opt.quiet)
     _Checkout(dst, remote_ref, rev, opt.quiet)
 
-    if not os.path.isfile(os.path.join(dst, 'repo')):
+    if not os.path.isfile(os.path.join(dst, 'mono')):
       print("fatal: '%s' does not look like a git-repo repository, is "
             "--repo-url set correctly?" % url, file=sys.stderr)
       raise CloneFailure()
