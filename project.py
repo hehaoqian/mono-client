@@ -1097,7 +1097,7 @@ class Project(object):
             branch.remote.projectname = self.name
             branch.remote.Save()
 
-        url = branch.remote.ReviewUrl(self.UserEmail, validate_certs)
+        url = branch.remote.url
         if url is None:
             raise UploadError("review not configured")
         cmd = ["push"]
@@ -1122,7 +1122,7 @@ class Project(object):
         if dest_branch.startswith(R_HEADS):
             dest_branch = dest_branch[len(R_HEADS) :]
 
-        ref_spec = "%s:refs/for/%s" % (R_HEADS + branch.name, dest_branch)
+        ref_spec = R_HEADS + branch.name
         opts = []
         if auto_topic:
             opts += ["topic=" + branch.name]
@@ -1148,7 +1148,7 @@ class Project(object):
             raise UploadError("Upload failed")
 
         if not dryrun:
-            msg = "posted to %s for %s" % (branch.remote.review, dest_branch)
+            msg = "posted to %s for %s" % (branch.remote.url, branch.name)
             self.bare_git.UpdateRef(
                 R_PUB + branch.name, R_HEADS + branch.name, message=msg
             )

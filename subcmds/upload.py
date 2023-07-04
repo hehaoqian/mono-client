@@ -28,7 +28,7 @@ from hooks import RepoHook
 from project import ReviewableBranch
 
 
-_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 5
+_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 15
 
 
 def _VerifyPendingCommits(branches: List[ReviewableBranch]) -> bool:
@@ -401,7 +401,7 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
             for commit in commit_list:
                 print("         %s" % commit)
 
-            print("to %s (y/N)? " % remote.review, end="", flush=True)
+            print("to %s (y/N)? " % remote.url, end="", flush=True)
             if opt.yes:
                 print("<--yes>")
                 answer = True
@@ -652,7 +652,8 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
                     ready=opt.ready,
                     dest_branch=destination,
                     validate_certs=opt.validate_certs,
-                    push_options=opt.push_options,
+                    push_options=opt.push_options
+                    + self._GitlabPushOptions(destination),
                 )
 
                 branch.uploaded = True
@@ -698,6 +699,14 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
 
         if have_errors:
             sys.exit(1)
+
+    @classmethod
+    def _GitlabPushOptions(cls, merge_request_target_branch: str) -> List[str]:
+        return [
+            "merge_request.label=monorepo",
+            "merge_request.create",
+            f"merge_request.target={merge_request_target_branch}",
+        ]
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:
