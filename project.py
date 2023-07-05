@@ -26,7 +26,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from typing import NamedTuple
+from typing import NamedTuple, List
 import urllib.parse
 
 from color import Coloring
@@ -1090,8 +1090,8 @@ class Project(object):
             dest_branch = self.dest_branch
         if dest_branch is None:
             dest_branch = branch.merge
-        if not dest_branch.startswith(R_HEADS):
-            dest_branch = R_HEADS + dest_branch
+        if dest_branch.startswith(R_HEADS):
+            dest_branch = dest_branch[len(R_HEADS) :]
 
         if not branch.remote.projectname:
             branch.remote.projectname = self.name
@@ -1113,36 +1113,18 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        for push_option in push_options or []:
+        push_options = push_options or []
+        push_options += self._GitlabMergeRequestPushOptions(
+            target_branch=dest_branch,
+            draft=wip,
+        )
+        for push_option in push_options:
             cmd.append("-o")
             cmd.append(push_option)
 
         cmd.append(url)
 
-        if dest_branch.startswith(R_HEADS):
-            dest_branch = dest_branch[len(R_HEADS) :]
-
-        ref_spec = R_HEADS + branch.name
-        opts = []
-        if auto_topic:
-            opts += ["topic=" + branch.name]
-        opts += ["t=%s" % p for p in hashtags]
-        # NB: No need to encode labels as they've been validated above.
-        opts += ["l=%s" % p for p in labels]
-
-        opts += ["r=%s" % p for p in people[0]]
-        opts += ["cc=%s" % p for p in people[1]]
-        if notify:
-            opts += ["notify=" + notify]
-        if private:
-            opts += ["private"]
-        if wip:
-            opts += ["wip"]
-        if ready:
-            opts += ["ready"]
-        if opts:
-            ref_spec = ref_spec + "%" + ",".join(opts)
-        cmd.append(ref_spec)
+        cmd.append(R_HEADS + branch.name)
 
         if GitCommand(self, cmd, bare=True).Wait() != 0:
             raise UploadError("Upload failed")
@@ -1152,6 +1134,23 @@ class Project(object):
             self.bare_git.UpdateRef(
                 R_PUB + branch.name, R_HEADS + branch.name, message=msg
             )
+
+    @classmethod
+    def _GitlabMergeRequestPushOptions(
+        cls,
+        target_branch: str,
+        draft: bool = False,
+    ) -> List[str]:
+        options = [
+            "merge_request.create",
+            "merge_request.label=monorepo",
+            f"merge_request.target={target_branch}",
+        ]
+
+        if draft:
+            options.append("merge_request.draft")
+
+        return options
 
     def _ExtractArchive(self, tarpath, path=None):
         """Extract the given tar on its current location

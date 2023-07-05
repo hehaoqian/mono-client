@@ -296,10 +296,11 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
         p.add_option(
             "-w",
             "--wip",
+            "--draft",
             action="store_true",
             dest="wip",
             default=False,
-            help="upload as a work-in-progress change",
+            help="upload as a work-in-progress(draft) merge request",
         )
         p.add_option(
             "-r",
@@ -416,6 +417,22 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
             _die("upload aborted by user")
 
         self._UploadAndReport(opt, [branch], people)
+
+    def _AbandonedOptDests(self):
+        return (
+            "auto_topic",
+            "hashtags",
+            "hashtag_branch",
+            "labels",
+            "reviewers",
+            "cc",
+            "notify",
+            "private",
+            "ready",
+            "push_options",
+            "dest_branch",
+            "validate_certs",
+        )
 
     def _MultipleBranches(self, opt, pending, people):
         projects = {}
@@ -652,8 +669,7 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
                     ready=opt.ready,
                     dest_branch=destination,
                     validate_certs=opt.validate_certs,
-                    push_options=opt.push_options
-                    + self._GitlabPushOptions(destination),
+                    push_options=opt.push_options,
                 )
 
                 branch.uploaded = True
@@ -699,14 +715,6 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
 
         if have_errors:
             sys.exit(1)
-
-    @classmethod
-    def _GitlabPushOptions(cls, merge_request_target_branch: str) -> List[str]:
-        return [
-            "merge_request.label=monorepo",
-            "merge_request.create",
-            f"merge_request.target={merge_request_target_branch}",
-        ]
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:
