@@ -17,7 +17,7 @@ import os
 import optparse
 import re
 import sys
-from typing import Tuple, Any, Dict
+from typing import Tuple, Dict
 
 from event_log import EventLog
 from error import NoSuchProjectError
