@@ -401,7 +401,8 @@ def InitParser(parser, gitc_init=False):
                    help='repo branch or revision ($REPO_REV)')
   group.add_option('--repo-branch', dest='repo_rev',
                    help=optparse.SUPPRESS_HELP)
-  # NOTE(luzhiyuan) Default 'False' because GPG verified tags are not supported on GitLab.
+  # Default 'False' because GPG verified tags are not supported on GitLab.
+  # See https://docs.gitlab.com/ee/user/project/repository/gpg_signed_commits/.
   group.add_option('--no-repo-verify',
                    dest='repo_verify', default=False, action='store_false',
                    help='do not verify repo source code')
