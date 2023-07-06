@@ -46,5 +46,6 @@ This repository is mainly a collection of Python scripts, and you can easily bui
 4. Perform testing
 
     ```bash
-    $ ./run_tests
+    $ mkdir $HOME/.pytest # Only created at the first execution
+    $ TMPDIR=$HOME/.pytest ./run_tests
     ```
