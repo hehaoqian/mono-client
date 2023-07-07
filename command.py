@@ -133,9 +133,9 @@ class Command(object):
         return ()
 
     def _RemoveAbandonedOpts(self, parser: optparse.OptionParser) -> None:
-        dest_to_long_opt: Dict[str, str] = {}
-        for opt in parser.option_list:
-            dest_to_long_opt[opt.dest] = opt.get_opt_string()
+        dest_to_long_opt: Dict[str, str] = {
+            opt.dest: opt.get_opt_string() for opt in parser.option_list
+        }
 
         for opt_name in self._AbandonedOptDests():
             parser.remove_option(dest_to_long_opt[opt_name])
