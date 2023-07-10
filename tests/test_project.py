@@ -20,6 +20,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import error
 import manifest_xml
@@ -27,6 +28,7 @@ import git_command
 import git_config
 import platform_utils
 import project
+from git_command import GitCommand
 
 
 @contextlib.contextmanager
@@ -550,3 +552,35 @@ class ManifestPropertiesFetchedCorrectly(unittest.TestCase):
 
             fakeproj.config.SetString("manifest.platform", "auto")
             self.assertEqual(fakeproj.manifest_platform, "auto")
+
+
+class ProjectTest(ManifestPropertiesFetchedCorrectly):
+    def test_start_branch(self):
+        """
+        When the branch created is exist in remote,
+        use the remote branch directly instead of creating a new branch.
+        """
+        with TempGitTree() as tempdir:
+            project = self.setUpManifest(tempdir)
+            self._setFakeRemoteBranch(project.bare_git._gitdir)
+
+            with mock.patch.object(
+                GitCommand,
+                "Wait",
+                return_value=1,
+            ), mock.patch.object(
+                GitCommand,
+                "__init__",
+                return_value=None,
+            ) as mock_git_command:
+                project.StartBranch("remote_branch")
+                mock_git_command.assert_called_once_with(
+                    project, ["checkout", "-q", "remote_branch"]
+                )
+
+    def _setFakeRemoteBranch(self, gitDir: str) -> None:
+        branch_name = "remote_branch"
+        branch_sha = "4a24ee8ed1218a9c06db30fe294fc0b0f6fd1a77"
+
+        with open(os.path.join(gitDir, "packed-refs"), "w") as f:
+            f.write(f"{branch_sha} refs/remotes/origin/{branch_name}\n")

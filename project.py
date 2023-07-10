@@ -48,7 +48,16 @@ import platform_utils
 import progress
 from repo_trace import Trace
 
-from git_refs import GitRefs, HEAD, R_HEADS, R_TAGS, R_PUB, R_M, R_WORKTREE_M
+from git_refs import (
+    GitRefs,
+    HEAD,
+    R_HEADS,
+    R_TAGS,
+    R_PUB,
+    R_M,
+    R_WORKTREE_M,
+    R_REMOTES_ORIGIN,
+)
 
 
 class SyncNetworkHalfResult(NamedTuple):
@@ -1829,6 +1838,19 @@ class Project(object):
         if R_HEADS + name in all_refs:
             return GitCommand(self, ["checkout", "-q", name, "--"]).Wait() == 0
 
+        # If remote has this branch, switch to the remote branch
+        # instread of creating new branch base on main branch.
+        #
+        # At the same time set upstream to main branch
+        if R_REMOTES_ORIGIN + name in all_refs:
+            if GitCommand(self, ["checkout", "-q", name]).Wait() == 0:
+                branch = self.GetBranch(name)
+                branch.merge = R_HEADS + branch_merge
+                branch.Save()
+                return True
+            return False
+
+        # create a new branch
         branch = self.GetBranch(name)
         branch.remote = self.GetRemote()
         branch.merge = branch_merge
