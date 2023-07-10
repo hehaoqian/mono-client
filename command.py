@@ -17,6 +17,7 @@ import os
 import optparse
 import re
 import sys
+from typing import Tuple, Dict
 
 from event_log import EventLog
 from error import NoSuchProjectError
@@ -125,7 +126,32 @@ class Command(object):
             self._optparse = optparse.OptionParser(usage=usage, epilog=epilog)
             self._CommonOptions(self._optparse)
             self._Options(self._optparse)
+            self._RemoveAbandonedOpts(self._optparse)
         return self._optparse
+
+    def _AbandonedOptDests(self) -> Tuple[str]:
+        return ()
+
+    def _RemoveAbandonedOpts(self, parser: optparse.OptionParser) -> None:
+        dest_to_long_opt: Dict[str, str] = {
+            opt.dest: opt.get_opt_string() for opt in parser.option_list
+        }
+
+        for opt_name in self._AbandonedOptDests():
+            parser.remove_option(dest_to_long_opt[opt_name])
+
+    def SetDefaultValueForAbandonedOpts(
+        self, opts: optparse.Values
+    ) -> optparse.Values:
+        _optparse = optparse.OptionParser()
+        self._Options(_optparse)
+        opts_default_values: optparse.Values = _optparse.get_default_values()
+
+        for dest in self._AbandonedOptDests():
+            default_value = getattr(opts_default_values, dest)
+            setattr(opts, dest, default_value)
+
+        return opts
 
     def _CommonOptions(self, p, opt_v=True):
         """Initialize the option parser with common options.

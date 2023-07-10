@@ -64,6 +64,35 @@ class FakeProject(object):
         self.config = git_config.GitConfig.ForRepository(gitdir=self.gitdir)
 
 
+class ProjectTests(unittest.TestCase):
+    def test_gitlab_push_options(self):
+        merge_request_target_branch = "main"
+
+        self.assertEqual(
+            project.Project._GitlabMergeRequestPushOptions(
+                target_branch=merge_request_target_branch,
+            ),
+            [
+                "merge_request.create",
+                "merge_request.label=monorepo",
+                f"merge_request.target={merge_request_target_branch}",
+            ],
+        )
+
+        self.assertEqual(
+            project.Project._GitlabMergeRequestPushOptions(
+                target_branch=merge_request_target_branch,
+                draft=True,
+            ),
+            [
+                "merge_request.create",
+                "merge_request.label=monorepo",
+                f"merge_request.target={merge_request_target_branch}",
+                "merge_request.draft",
+            ],
+        )
+
+
 class ReviewableBranchTests(unittest.TestCase):
     """Check ReviewableBranch behavior."""
 

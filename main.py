@@ -346,6 +346,7 @@ class _Repo(object):
         try:
             copts, cargs = cmd.OptionParser.parse_args(argv)
             copts = cmd.ReadEnvironmentOptions(copts)
+            copts = cmd.SetDefaultValueForAbandonedOpts(copts)
         except NoManifestException as e:
             print(
                 "error: in `%s`: %s" % (" ".join([name] + argv), str(e)),

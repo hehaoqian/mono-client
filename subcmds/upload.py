@@ -28,7 +28,7 @@ from hooks import RepoHook
 from project import ReviewableBranch
 
 
-_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 5
+_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 15
 
 
 def _VerifyPendingCommits(branches: List[ReviewableBranch]) -> bool:
@@ -296,10 +296,11 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
         p.add_option(
             "-w",
             "--wip",
+            "--draft",
             action="store_true",
             dest="wip",
             default=False,
-            help="upload as a work-in-progress change",
+            help="upload as a work-in-progress(draft) merge request",
         )
         p.add_option(
             "-r",
@@ -401,7 +402,7 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
             for commit in commit_list:
                 print("         %s" % commit)
 
-            print("to %s (y/N)? " % remote.review, end="", flush=True)
+            print("to %s (y/N)? " % remote.url, end="", flush=True)
             if opt.yes:
                 print("<--yes>")
                 answer = True
@@ -416,6 +417,22 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
             _die("upload aborted by user")
 
         self._UploadAndReport(opt, [branch], people)
+
+    def _AbandonedOptDests(self):
+        return (
+            "auto_topic",
+            "hashtags",
+            "hashtag_branch",
+            "labels",
+            "reviewers",
+            "cc",
+            "notify",
+            "private",
+            "ready",
+            "push_options",
+            "dest_branch",
+            "validate_certs",
+        )
 
     def _MultipleBranches(self, opt, pending, people):
         projects = {}
