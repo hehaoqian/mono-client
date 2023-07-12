@@ -16,6 +16,7 @@ import os
 
 # A mapping of the subcommand name to the class that implements it.
 all_commands = {}
+commands_blocklist = ("download",)
 
 my_dir = os.path.dirname(__file__)
 for py in os.listdir(my_dir):
@@ -45,3 +46,6 @@ for py in os.listdir(my_dir):
 
 # Add 'branch' as an alias for 'branches'.
 all_commands["branch"] = all_commands["branches"]
+
+for k in commands_blocklist:
+    del all_commands[k]
