@@ -16,7 +16,7 @@
 
 import unittest
 
-from subcmds import init
+from subcmds import init, all_commands
 
 
 class InitCommand(unittest.TestCase):
@@ -44,3 +44,37 @@ class InitCommand(unittest.TestCase):
             opts, args = self.cmd.OptionParser.parse_args(argv)
             with self.assertRaises(SystemExit):
                 self.cmd.ValidateOptions(opts, args)
+
+    def test_all_commands(self):
+        self.assertListEqual(
+            sorted(all_commands.keys()),
+            [
+                "abandon",
+                "branch",
+                "branches",
+                "checkout",
+                "cherry-pick",
+                "diff",
+                "diffmanifests",
+                "forall",
+                "gitc-delete",
+                "gitc-init",
+                "grep",
+                "help",
+                "info",
+                "init",
+                "list",
+                "manifest",
+                "overview",
+                "prune",
+                "rebase",
+                "selfupdate",
+                "smartsync",
+                "stage",
+                "start",
+                "status",
+                "sync",
+                "upload",
+                "version",
+            ],
+        )
