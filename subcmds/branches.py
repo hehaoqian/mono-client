@@ -84,9 +84,9 @@ if no project has the branch checked out.
 The second column contains either blank, p or P, depending upon
 the upload status of the branch.
 
- (blank): branch not yet published by repo upload
-       P: all commits were published by repo upload
-       p: only some commits were published by repo upload
+ (blank): branch not yet published by mono upload
+       P: all commits were published by mono upload
+       p: only some commits were published by mono upload
 
 The third column contains the branch name.
 

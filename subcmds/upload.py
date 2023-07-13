@@ -103,11 +103,11 @@ class Upload(InteractiveCommand):
 %prog [--re --cc] [<project>]...
 """
     helpDescription = """
-The '%prog' command is used to send changes to the Gerrit Code
-Review system.  It searches for topic branches in local projects
-that have not yet been published for review.  If multiple topic
-branches are found, '%prog' opens an editor to allow the user to
-select which branches to upload.
+The '%prog' command is used to send changes to the GitLab.  It
+searches for topic branches in local projects that have not yet
+been published for review.  If multiple topic branches are found,
+'%prog' opens an editor to allow the user to select which branches
+to upload.
 
 '%prog' searches for uploadable changes in all projects listed at
 the command line.  Projects can be specified either by name, or by
@@ -115,45 +115,15 @@ a relative or absolute path to the project's local directory. If no
 projects are specified, '%prog' will search for uploadable changes
 in all projects listed in the manifest.
 
-If the --reviewers or --cc options are passed, those emails are
-added to the respective list of users, and emails are sent to any
-new users.  Users passed as --reviewers must already be registered
-with the code review system, or the upload will fail.
-
-While most normal Gerrit options have dedicated command line options,
-direct access to the Gerit options is available via --push-options.
-This is useful when Gerrit has newer functionality that %prog doesn't
-yet support, or doesn't have plans to support.  See the Push Options
-documentation for more details:
-https://gerrit-review.googlesource.com/Documentation/user-upload.html#push_options
-
 # Configuration
 
 review.URL.autoupload:
 
 To disable the "Upload ... (y/N)?" prompt, you can set a per-project
 or global Git configuration option.  If review.URL.autoupload is set
-to "true" then repo will assume you always answer "y" at the prompt,
-and will not prompt you further.  If it is set to "false" then repo
+to "true" then mono will assume you always answer "y" at the prompt,
+and will not prompt you further.  If it is set to "false" then mono
 will assume you always answer "n", and will abort.
-
-review.URL.autoreviewer:
-
-To automatically append a user or mailing list to reviews, you can set
-a per-project or global Git option to do so.
-
-review.URL.autocopy:
-
-To automatically copy a user or mailing list to all uploaded reviews,
-you can set a per-project or global Git option to do so. Specifically,
-review.URL.autocopy can be set to a comma separated list of reviewers
-who you always want copied on all uploads with a non-empty --re
-argument.
-
-review.URL.username:
-
-Override the username used to connect to Gerrit Code Review.
-By default the local part of the email address is used.
 
 The URL must match the review URL listed in the manifest XML file,
 or in the .git/config within the project.  For example:
@@ -166,42 +136,12 @@ or in the .git/config within the project.  For example:
     autoupload = true
     autocopy = johndoe@company.com,my-team-alias@company.com
 
-review.URL.uploadtopic:
-
-To add a topic branch whenever uploading a commit, you can set a
-per-project or global Git option to do so. If review.URL.uploadtopic
-is set to "true" then repo will assume you always want the equivalent
-of the -t option to the repo command. If unset or set to "false" then
-repo will make use of only the command line option.
-
-review.URL.uploadhashtags:
-
-To add hashtags whenever uploading a commit, you can set a per-project
-or global Git option to do so. The value of review.URL.uploadhashtags
-will be used as comma delimited hashtags like the --hashtag option.
-
-review.URL.uploadlabels:
-
-To add labels whenever uploading a commit, you can set a per-project
-or global Git option to do so. The value of review.URL.uploadlabels
-will be used as comma delimited labels like the --label option.
-
-review.URL.uploadnotify:
-
-Control e-mail notifications when uploading.
-https://gerrit-review.googlesource.com/Documentation/user-upload.html#notify
-
 review.URL.uploadwarningthreshold:
 
-Repo will warn you if you are attempting to upload a large number
+Mono will warn you if you are attempting to upload a large number
 of commits in one or more branches. By default, the threshold
 is five commits. This option allows you to override the warning
 threshold to a different value.
-
-# References
-
-Gerrit Code Review:  https://www.gerritcodereview.com/
-
 """
     PARALLEL_JOBS = DEFAULT_LOCAL_JOBS
 
@@ -758,7 +698,7 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
                 project, avail = result
                 if avail is None:
                     print(
-                        'repo: error: %s: Unable to upload branch "%s". '
+                        'mono: error: %s: Unable to upload branch "%s". '
                         "You might be able to fix the branch by running:\n"
                         "  git branch --set-upstream-to m/%s"
                         % (
@@ -782,11 +722,11 @@ Gerrit Code Review:  https://www.gerritcodereview.com/
         if not pending:
             if opt.branch is None:
                 print(
-                    "repo: error: no branches ready for upload", file=sys.stderr
+                    "mono: error: no branches ready for upload", file=sys.stderr
                 )
             else:
                 print(
-                    'repo: error: no branches named "%s" ready for upload'
+                    'mono: error: no branches named "%s" ready for upload'
                     % (opt.branch,),
                     file=sys.stderr,
                 )

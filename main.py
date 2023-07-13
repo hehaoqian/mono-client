@@ -75,7 +75,7 @@ MIN_PYTHON_VERSION_HARD = (3, 6)
 
 if sys.version_info.major < 3:
     print(
-        "repo: error: Python 2 is no longer supported; "
+        "mono: error: Python 2 is no longer supported; "
         "Please upgrade to Python {}.{}+.".format(*MIN_PYTHON_VERSION_SOFT),
         file=sys.stderr,
     )
@@ -83,21 +83,21 @@ if sys.version_info.major < 3:
 else:
     if sys.version_info < MIN_PYTHON_VERSION_HARD:
         print(
-            "repo: error: Python 3 version is too old; "
+            "mono: error: Python 3 version is too old; "
             "Please upgrade to Python {}.{}+.".format(*MIN_PYTHON_VERSION_SOFT),
             file=sys.stderr,
         )
         sys.exit(1)
     elif sys.version_info < MIN_PYTHON_VERSION_SOFT:
         print(
-            "repo: warning: your Python 3 version is no longer supported; "
+            "mono: warning: your Python 3 version is no longer supported; "
             "Please upgrade to Python {}.{}+.".format(*MIN_PYTHON_VERSION_SOFT),
             file=sys.stderr,
         )
 
 
 global_options = optparse.OptionParser(
-    usage="repo [-p|--paginate|--no-pager] COMMAND [ARGS]",
+    usage="mono [-p|--paginate|--no-pager] COMMAND [ARGS]",
     add_help_option=False,
 )
 global_options.add_option(
@@ -146,19 +146,19 @@ global_options.add_option(
     "--time",
     dest="time",
     action="store_true",
-    help="time repo command execution",
+    help="time mono command execution",
 )
 global_options.add_option(
     "--version",
     dest="show_version",
     action="store_true",
-    help="display this version of repo",
+    help="display this version of mono",
 )
 global_options.add_option(
     "--show-toplevel",
     action="store_true",
     help="display the path of the top-level directory of "
-    "the repo client checkout",
+    "the mono client checkout",
 )
 global_options.add_option(
     "--event-log",
@@ -194,7 +194,7 @@ class _Repo(object):
             print(
                 "Available commands:\n  %s" % ("\n  ".join(wrapped_commands),)
             )
-            print("\nRun `repo help <command>` for command-specific details.")
+            print("\nRun `mono help <command>` for command-specific details.")
             print("Bug reports:", Wrapper().BUG_URL)
         else:
             cmd = self.commands["help"]()
@@ -204,7 +204,7 @@ class _Repo(object):
                 cmd.PrintCommonCommandsBody()
 
     def _ParseArgs(self, argv):
-        """Parse the main `repo` command line options."""
+        """Parse the main `mono` command line options."""
         for i, arg in enumerate(argv):
             if not arg.startswith("-"):
                 name = arg
@@ -315,7 +315,7 @@ class _Repo(object):
             )
         except KeyError:
             print(
-                "repo: '%s' is not a repo command.  See 'repo help'." % name,
+                "mono: '%s' is not a mono command.  See 'mono help'." % name,
                 file=sys.stderr,
             )
             return 1
@@ -511,10 +511,10 @@ def _CheckWrapperVersion(ver_str, repo_path):
     if ver < MIN_REPO_VERSION:
         print(
             """
-repo: error:
-!!! Your version of repo %s is too old.
+mono: error:
+!!! Your version of mono %s is too old.
 !!! We need at least version %s.
-!!! A new version of repo (%s) is available.
+!!! A new version of mono (%s) is available.
 !!! You must upgrade before you can continue:
 
     cp %s %s
@@ -526,7 +526,7 @@ repo: error:
 
     if exp > ver:
         print(
-            "\n... A new version of repo (%s) is available." % (exp_str,),
+            "\n... A new version of mono (%s) is available." % (exp_str,),
             file=sys.stderr,
         )
         if os.access(repo_path, os.W_OK):
@@ -778,7 +778,7 @@ def init_http():
 def _Main(argv):
     result = 0
 
-    opt = optparse.OptionParser(usage="repo wrapperinfo -- ...")
+    opt = optparse.OptionParser(usage="mono wrapperinfo -- ...")
     opt.add_option("--repo-dir", dest="repodir", help="path to .repo/")
     opt.add_option(
         "--wrapper-version",
@@ -826,7 +826,7 @@ def _Main(argv):
         try:
             os.execv(sys.executable, [__file__] + argv)
         except OSError as e:
-            print("fatal: cannot restart repo after upgrade", file=sys.stderr)
+            print("fatal: cannot restart mono after upgrade", file=sys.stderr)
             print("fatal: %s" % e, file=sys.stderr)
             result = 128
 

@@ -27,11 +27,11 @@ class Checkout(Command):
 """
     helpDescription = """
 The '%prog' command checks out an existing branch that was previously
-created by 'repo start'.
+created by 'mono start'.
 
 The command is equivalent to:
 
-  repo forall [<project>...] -c git checkout <branchname>
+  mono forall [<project>...] -c git checkout <branchname>
 """
     PARALLEL_JOBS = DEFAULT_LOCAL_JOBS
 

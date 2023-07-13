@@ -32,7 +32,7 @@ you want to list all projects (using the specified filter settings), use the
 --all option.  If you want to show all projects regardless of the manifest
 groups, then also pass --groups all.
 
-This is similar to running: repo forall -c 'echo "$REPO_PATH : $REPO_PROJECT"'.
+This is similar to running: mono forall -c 'echo "$REPO_PATH : $REPO_PROJECT"'.
 """
 
     def _Options(self, p):
@@ -81,7 +81,7 @@ This is similar to running: repo forall -c 'echo "$REPO_PATH : $REPO_PROJECT"'.
         p.add_option(
             "--relative-to",
             metavar="PATH",
-            help="display paths relative to this one (default: top of repo "
+            help="display paths relative to this one (default: top of mono "
             "client checkout)",
         )
 

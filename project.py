@@ -878,7 +878,7 @@ class Project(object):
                 output_redir = sys.stdout
             print(file=output_redir)
             print("project %s/" % self.RelPath(local), file=output_redir)
-            print('  missing (run "repo sync")', file=output_redir)
+            print('  missing (run "mono sync")', file=output_redir)
             return
 
         self.work_git.update_index(
@@ -1426,7 +1426,7 @@ class Project(object):
             syncbuf.fail(
                 self,
                 "Cannot checkout %s due to missing network sync; Run "
-                "`repo sync -n %s` first." % (self.name, self.name),
+                "`mono sync -n %s` first." % (self.name, self.name),
             )
             return
 
@@ -1749,7 +1749,7 @@ class Project(object):
                 print("error: %s: %s" % (self.gitdir, e), file=sys.stderr)
                 print(
                     "error: %s: Failed to delete obsolete checkout; remove "
-                    "manually, then run `repo sync -l`."
+                    "manually, then run `mono sync -l`."
                     % (self.RelPath(local=False),),
                     file=sys.stderr,
                 )
@@ -1809,7 +1809,7 @@ class Project(object):
                 file=sys.stderr,
             )
             print(
-                "       Remove manually, then run `repo sync -l`.",
+                "       Remove manually, then run `mono sync -l`.",
                 file=sys.stderr,
             )
             return False
@@ -3085,7 +3085,7 @@ class Project(object):
                         "--force-sync not enabled; cannot overwrite a local "
                         "work tree. If you're comfortable with the "
                         "possibility of losing the work tree's git metadata,"
-                        " use `repo sync --force-sync {0}` to "
+                        " use `mono sync --force-sync {0}` to "
                         "proceed.".format(self.RelPath(local=False))
                     )
 
@@ -4123,7 +4123,7 @@ class ManifestProject(MetaProject):
             )
             if was_standalone_manifest and not manifest_url:
                 print(
-                    "fatal: repo was initialized with a standlone manifest, "
+                    "fatal: mono was initialized with a standlone manifest, "
                     "cannot be re-initialized without --manifest-url/-u"
                 )
                 return False
@@ -4443,9 +4443,9 @@ class ManifestProject(MetaProject):
                     submanifest = f"for {self.manifest.path_prefix} "
                 print(
                     f"warning: git update of superproject {submanifest}failed, "
-                    "repo sync will not use superproject to fetch source; "
+                    "mono sync will not use superproject to fetch source; "
                     "while this error is not fatal, and you can continue to "
-                    "run repo sync, please run repo init with the "
+                    "run mono sync, please run mono init with the "
                     "--no-use-superproject option to stop seeing this warning",
                     file=sys.stderr,
                 )

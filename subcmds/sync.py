@@ -215,12 +215,12 @@ The --prune option can be used to remove any refs that no longer
 exist on the remote.
 
 The --auto-gc option can be used to trigger garbage collection on all
-projects. By default, repo does not run garbage collection.
+projects. By default, mono does not run garbage collection.
 
 # SSH Connections
 
 If at least one project remote URL uses an SSH connection (ssh://,
-git+ssh://, or user@host:path syntax) repo will automatically
+git+ssh://, or user@host:path syntax) mono will automatically
 enable the SSH ControlMaster option when connecting to that host.
 This feature permits other projects in the same '%prog' session to
 reuse the same SSH tunnel, saving connection setup overheads.
@@ -448,13 +448,13 @@ later is required to fix a server side protocol bug.
                 help="smart sync using manifest from a known tag",
             )
 
-        g = p.add_option_group("repo Version options")
+        g = p.add_option_group("mono Version options")
         g.add_option(
             "--no-repo-verify",
             dest="repo_verify",
             default=True,
             action="store_false",
-            help="do not verify repo source code",
+            help="do not verify mono source code",
         )
         g.add_option(
             "--repo-upgraded",
@@ -581,10 +581,10 @@ later is required to fix a server side protocol bug.
                 if print_messages:
                     print(
                         f"{m.path_prefix}: warning: Update of revisionId from "
-                        "superproject has failed, repo sync will not use "
+                        "superproject has failed, mono sync will not use "
                         "superproject to fetch the source. ",
                         "Please resync with the --no-use-superproject option "
-                        "to avoid this repo warning.",
+                        "to avoid this mono warning.",
                         file=sys.stderr,
                     )
                 if update_result.fatal and opt.use_superproject is not None:
@@ -1583,8 +1583,8 @@ later is required to fix a server side protocol bug.
             base = rp.GetBranch(cb).merge
             if not base or not base.startswith("refs/heads/"):
                 print(
-                    "warning: repo is not tracking a remote branch, so it will "
-                    "not receive updates; run `repo init --repo-rev=stable` to "
+                    "warning: mono is not tracking a remote branch, so it will "
+                    "not receive updates; run `mono init --repo-rev=stable` to "
                     "fix.",
                     file=sys.stderr,
                 )
@@ -1706,7 +1706,7 @@ later is required to fix a server side protocol bug.
                         "\nerror: Exited sync due to fetch errors.\n"
                         "Local checkouts *not* updated. Resolve network issues "
                         "& retry.\n"
-                        "`repo sync -l` will update some local checkouts.",
+                        "`mono sync -l` will update some local checkouts.",
                         file=sys.stderr,
                     )
                     sys.exit(1)
@@ -1795,7 +1795,7 @@ later is required to fix a server side protocol bug.
         )
 
         if not opt.quiet:
-            print("repo sync has finished successfully.")
+            print("mono sync has finished successfully.")
 
 
 def _PostRepoUpgrade(manifest, quiet=False):
@@ -1818,7 +1818,7 @@ def _PostRepoUpgrade(manifest, quiet=False):
 
 def _PostRepoFetch(rp, repo_verify=True, verbose=False):
     if rp.HasChanges:
-        print("info: A new version of repo is available", file=sys.stderr)
+        print("info: A new version of mono is available", file=sys.stderr)
         wrapper = Wrapper()
         try:
             rev = rp.bare_git.describe(rp.GetRevisionId())
@@ -1840,7 +1840,7 @@ def _PostRepoFetch(rp, repo_verify=True, verbose=False):
                 rp.work_git.reset("--keep", new_rev)
             except GitError as e:
                 sys.exit(str(e))
-            print("info: Restarting repo with latest version", file=sys.stderr)
+            print("info: Restarting mono with latest version", file=sys.stderr)
             raise RepoChangedException(["--repo-upgraded"])
         else:
             print(
@@ -1850,7 +1850,7 @@ def _PostRepoFetch(rp, repo_verify=True, verbose=False):
     else:
         if verbose:
             print(
-                "repo version %s is current" % rp.work_git.describe(HEAD),
+                "mono version %s is current" % rp.work_git.describe(HEAD),
                 file=sys.stderr,
             )
 

@@ -22,26 +22,26 @@ from subcmds.sync import _PostRepoFetch
 
 class Selfupdate(Command, MirrorSafeCommand):
     COMMON = False
-    helpSummary = "Update repo to the latest version"
+    helpSummary = "Update mono to the latest version"
     helpUsage = """
 %prog
 """
     helpDescription = """
-The '%prog' command upgrades repo to the latest version, if a
+The '%prog' command upgrades mono to the latest version, if a
 newer version is available.
 
-Normally this is done automatically by 'repo sync' and does not
+Normally this is done automatically by 'mono sync' and does not
 need to be performed by an end-user.
 """
 
     def _Options(self, p):
-        g = p.add_option_group("repo Version options")
+        g = p.add_option_group("mono Version options")
         g.add_option(
             "--no-repo-verify",
             dest="repo_verify",
             default=True,
             action="store_false",
-            help="do not verify repo source code",
+            help="do not verify mono source code",
         )
         g.add_option(
             "--repo-upgraded",
@@ -59,7 +59,7 @@ need to be performed by an end-user.
 
         else:
             if not rp.Sync_NetworkHalf().success:
-                print("error: can't update repo", file=sys.stderr)
+                print("error: can't update mono", file=sys.stderr)
                 sys.exit(1)
 
             rp.bare_git.gc("--auto")

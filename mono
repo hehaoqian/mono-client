@@ -85,7 +85,7 @@ def check_python_version():
     # Abort on very old Python 2 versions.
     if (major, minor) < (2, 7):
         print(
-            "repo: error: Your Python version is too old. "
+            "mono: error: Your Python version is too old. "
             "Please use Python {}.{} or newer instead.".format(
                 *MIN_PYTHON_VERSION_SOFT
             ),
@@ -139,7 +139,7 @@ def check_python_version():
         # We're still here, so diagnose things for the user.
         if major < 3:
             print(
-                "repo: error: Python 2 is no longer supported; "
+                "mono: error: Python 2 is no longer supported; "
                 "Please upgrade to Python {}.{}+.".format(
                     *MIN_PYTHON_VERSION_HARD
                 ),
@@ -148,7 +148,7 @@ def check_python_version():
             sys.exit(1)
         elif (major, minor) < MIN_PYTHON_VERSION_HARD:
             print(
-                "repo: error: Python 3 version is too old; "
+                "mono: error: Python 3 version is too old; "
                 "Please use Python {}.{} or newer.".format(
                     *MIN_PYTHON_VERSION_HARD
                 ),
@@ -170,7 +170,7 @@ REPO_REV = os.environ.get("REPO_REV")
 if not REPO_REV:
     REPO_REV = "main-jh"
 # URL to file bug reports for repo tool issues.
-BUG_URL = "https://issues.gerritcodereview.com/issues/new?component=1370071"
+BUG_URL = "https://jihulab.com/gitlab-cn/mono-client/-/issues"
 
 # increment this whenever we make important changes to this script
 VERSION = (2, 35)
@@ -298,9 +298,9 @@ gpg_dir = os.path.join(home_dot_repo, "gnupg")
 def GetParser(gitc_init=False):
     """Setup the CLI parser."""
     if gitc_init:
-        usage = "repo gitc-init -c client [options] [-u] url"
+        usage = "mono gitc-init -c client [options] [-u] url"
     else:
-        usage = "repo init [options] [-u] url"
+        usage = "mono init [options] [-u] url"
 
     parser = optparse.OptionParser(usage=usage)
     InitParser(parser, gitc_init=gitc_init)
@@ -514,12 +514,12 @@ def InitParser(parser, gitc_init=False):
     )
 
     # Tool.
-    group = parser.add_option_group("repo Version options")
+    group = parser.add_option_group("mono Version options")
     group.add_option(
-        "--repo-url", metavar="URL", help="repo repository location ($REPO_URL)"
+        "--repo-url", metavar="URL", help="mono repository location ($REPO_URL)"
     )
     group.add_option(
-        "--repo-rev", metavar="REV", help="repo branch or revision ($REPO_REV)"
+        "--repo-rev", metavar="REV", help="mono branch or revision ($REPO_REV)"
     )
     group.add_option(
         "--repo-branch", dest="repo_rev", help=optparse.SUPPRESS_HELP
@@ -531,7 +531,7 @@ def InitParser(parser, gitc_init=False):
         dest="repo_verify",
         default=False,
         action="store_false",
-        help="do not verify repo source code",
+        help="do not verify mono source code",
     )
 
     # Other.
@@ -586,7 +586,7 @@ def run_command(cmd, **kwargs):
             return output.decode("utf-8")
         except UnicodeError:
             print(
-                "repo: warning: Invalid UTF-8 output:\ncmd: %r\n%r"
+                "mono: warning: Invalid UTF-8 output:\ncmd: %r\n%r"
                 % (cmd, output),
                 file=sys.stderr,
             )
@@ -610,7 +610,7 @@ def run_command(cmd, **kwargs):
     # If things failed, print useful debugging output.
     if check and ret.returncode:
         print(
-            'repo: error: "%s" failed with exit status %s'
+            'mono: error: "%s" failed with exit status %s'
             % (cmd[0], ret.returncode),
             file=sys.stderr,
         )
@@ -699,7 +699,7 @@ def check_repo_rev(dst, rev, repo_verify=True, quiet=False):
     remote_ref, local_rev = resolve_repo_rev(dst, rev)
     if not quiet and not remote_ref.startswith("refs/heads/"):
         print(
-            "warning: repo is not tracking a remote branch, so it will not "
+            "warning: mono is not tracking a remote branch, so it will not "
             "receive updates",
             file=sys.stderr,
         )
@@ -767,7 +767,7 @@ def _Init(args, gitc_init=False):
     _CheckGitVersion()
     try:
         if not opt.quiet:
-            print("Downloading Repo source from", url)
+            print("Downloading Mono source from", url)
         dst_final = os.path.abspath(os.path.join(repodir, S_repo))
         dst = dst_final + ".tmp"
         shutil.rmtree(dst, ignore_errors=True)
@@ -780,7 +780,7 @@ def _Init(args, gitc_init=False):
 
         if not os.path.isfile(os.path.join(dst, "mono")):
             print(
-                "fatal: '%s' does not look like a git-repo repository, is "
+                "fatal: '%s' does not look like a mono client repository, is "
                 "--repo-url set correctly?" % url,
                 file=sys.stderr,
             )
@@ -792,7 +792,7 @@ def _Init(args, gitc_init=False):
         print("fatal: double check your --repo-rev setting.", file=sys.stderr)
         if opt.quiet:
             print(
-                "fatal: repo init failed; run without --quiet to see why",
+                "fatal: mono init failed; run without --quiet to see why",
                 file=sys.stderr,
             )
         raise
@@ -806,8 +806,8 @@ def run_git(*args, **kwargs):
         return run_command([GIT] + list(args), **kwargs)
     except OSError as e:
         print(file=sys.stderr)
-        print('repo: error: "%s" is not available' % GIT, file=sys.stderr)
-        print("repo: error: %s" % e, file=sys.stderr)
+        print('mono: error: "%s" is not available' % GIT, file=sys.stderr)
+        print("mono: error: %s" % e, file=sys.stderr)
         print(file=sys.stderr)
         print(
             "Please make sure %s is installed and in your path." % GIT,
@@ -935,7 +935,7 @@ def SetupGnuPG(quiet):
 
     if not quiet:
         print(
-            "repo: Updating release signing keys to keyset ver %s"
+            "mono: Updating release signing keys to keyset ver %s"
             % (".".join(str(x) for x in KEYRING_VERSION),)
         )
     # NB: We use --homedir (and cwd below) because some environments (Windows) do
@@ -988,7 +988,7 @@ def _GetRepoConfig(name):
         return None
     else:
         print(
-            "repo: error: git %s failed:\n%s" % (" ".join(cmd), ret.stderr),
+            "mono: error: git %s failed:\n%s" % (" ".join(cmd), ret.stderr),
             file=sys.stderr,
         )
         raise RunError()
@@ -1154,7 +1154,7 @@ def resolve_repo_rev(cwd, committish):
         rev = resolve("refs/remotes/origin/%s" % committish)
         if rev is None:
             print(
-                'repo: error: unknown branch "%s"' % (committish,),
+                'mono: error: unknown branch "%s"' % (committish,),
                 file=sys.stderr,
             )
             raise CloneFailure()
@@ -1167,7 +1167,7 @@ def resolve_repo_rev(cwd, committish):
         rev = resolve(remote_ref)
         if rev is None:
             print(
-                'repo: error: unknown tag "%s"' % (committish,), file=sys.stderr
+                'mono: error: unknown tag "%s"' % (committish,), file=sys.stderr
             )
             raise CloneFailure()
         return (remote_ref, rev)
@@ -1189,7 +1189,7 @@ def resolve_repo_rev(cwd, committish):
 
     # Give up!
     print(
-        'repo: error: unable to resolve "%s"' % (committish,), file=sys.stderr
+        'mono: error: unable to resolve "%s"' % (committish,), file=sys.stderr
     )
     raise CloneFailure()
 
@@ -1355,7 +1355,7 @@ class Requirements(object):
         hard_ver = tuple(self._get_hard_ver(pkg))
         if curr_ver < hard_ver:
             print(
-                'repo: error: Your version of "%s" (%s) is unsupported; '
+                'mono: error: Your version of "%s" (%s) is unsupported; '
                 "Please upgrade to at least version %s to continue."
                 % (pkg, self._format_ver(curr_ver), self._format_ver(soft_ver)),
                 file=sys.stderr,
@@ -1364,7 +1364,7 @@ class Requirements(object):
 
         if curr_ver < soft_ver:
             print(
-                'repo: warning: Your version of "%s" (%s) is no longer supported; '
+                'mono: warning: Your version of "%s" (%s) is no longer supported; '
                 "Please upgrade to at least version %s to avoid breakage."
                 % (pkg, self._format_ver(curr_ver), self._format_ver(soft_ver)),
                 file=sys.stderr,
@@ -1388,18 +1388,18 @@ def _Usage():
         gitc_usage = "  gitc-init Initialize a GITC Client.\n"
 
     print(
-        """usage: repo COMMAND [ARGS]
+        """usage: mono COMMAND [ARGS]
 
-repo is not yet installed.  Use "repo init" to install it here.
+mono is not yet installed.  Use "mono init" to install it here.
 
-The most commonly used repo commands are:
+The most commonly used mono commands are:
 
-  init      Install repo in the current working directory
+  init      Install mono in the current working directory
 """
         + gitc_usage
         + """  help      Display detailed help on a command
 
-For access to the full online help, install repo ("repo init").
+For access to the full online help, install mono ("mono init").
 """
     )
     print("Bug reports:", BUG_URL)
@@ -1415,7 +1415,7 @@ def _Help(args):
         else:
             print(
                 "error: '%s' is not a bootstrap command.\n"
-                '        For access to online help, install repo ("repo init").'
+                '        For access to online help, install mono ("mono init").'
                 % args[0],
                 file=sys.stderr,
             )
@@ -1426,8 +1426,8 @@ def _Help(args):
 
 def _Version():
     """Show version information."""
-    print("<repo not installed>")
-    print("repo launcher version %s" % (".".join(str(x) for x in VERSION),))
+    print("<mono not installed>")
+    print("mono launcher version %s" % (".".join(str(x) for x in VERSION),))
     print("       (from %s)" % (__file__,))
     print("git %s" % (ParseGitVersion().full,))
     print("Python %s" % sys.version)
@@ -1447,7 +1447,7 @@ def _Version():
 
 def _NotInstalled():
     print(
-        'error: repo is not installed.  Use "repo init" to install it here.',
+        'error: mono is not installed.  Use "mono init" to install it here.',
         file=sys.stderr,
     )
     sys.exit(1)
@@ -1455,8 +1455,8 @@ def _NotInstalled():
 
 def _NoCommands(cmd):
     print(
-        """error: command '%s' requires repo to be installed first.
-        Use "repo init" to install it here."""
+        """error: command '%s' requires mono to be installed first.
+        Use "mono init" to install it here."""
         % cmd,
         file=sys.stderr,
     )
@@ -1485,7 +1485,7 @@ def _SetDefaultsTo(gitdir):
     if ret.returncode:
         # If we're not tracking a branch (bisect/etc...), then fall back to commit.
         print(
-            "repo: warning: %s has no current branch; using HEAD" % gitdir,
+            "mono: warning: %s has no current branch; using HEAD" % gitdir,
             file=sys.stderr,
         )
         try:
@@ -1514,7 +1514,7 @@ def main(orig_args):
     cwd = os.getcwd()
     if get_gitc_manifest_dir() and cwd.startswith(get_gitc_manifest_dir()):
         print(
-            "error: repo cannot be used in the GITC local manifest directory."
+            "error: mono cannot be used in the GITC local manifest directory."
             "\nIf you want to work on this GITC client please rerun this "
             "command from the corresponding client under /gitc/",
             file=sys.stderr,
@@ -1542,7 +1542,7 @@ def main(orig_args):
             except CloneFailure:
                 path = os.path.join(repodir, S_repo)
                 print(
-                    "fatal: cloning the git-repo repository failed, will remove "
+                    "fatal: cloning the mono repository failed, will remove "
                     "'%s' " % path,
                     file=sys.stderr,
                 )
@@ -1557,7 +1557,7 @@ def main(orig_args):
         repo_main = my_main
 
     if not repo_main:
-        print("fatal: unable to find repo entry point", file=sys.stderr)
+        print("fatal: unable to find mono entry point", file=sys.stderr)
         sys.exit(1)
 
     reqs = Requirements.from_dir(os.path.dirname(repo_main))
