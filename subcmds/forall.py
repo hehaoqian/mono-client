@@ -72,7 +72,7 @@ are inserted before the output of each command is displayed.  If the
 command produces no output in a project, no heading is displayed.
 
 The formatting convention used by -p is very suitable for some
-types of searching, e.g. `repo forall -p -c git log -SFoo` will
+types of searching, e.g. `mono forall -p -c git log -SFoo` will
 print all commits that add or remove references to Foo.
 
 The -v option causes '%prog' to display stderr messages if a

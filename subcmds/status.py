@@ -84,7 +84,7 @@ the following meanings:
             "--orphans",
             dest="orphans",
             action="store_true",
-            help="include objects in working directory outside of repo "
+            help="include objects in working directory outside of mono "
             "projects",
         )
 

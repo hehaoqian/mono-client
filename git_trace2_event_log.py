@@ -229,7 +229,7 @@ class EventLog(object):
             # if the requested variable is not present in the configuration.
             # Report any other return value as an error.
             print(
-                "repo: error: 'git config --get' call failed with return code: "
+                "mono: error: 'git config --get' call failed with return code: "
                 "%r, stderr: %r" % (retval, p.stderr),
                 file=sys.stderr,
             )
@@ -328,7 +328,7 @@ class EventLog(object):
                     # issue a warning.
                     if err.errno != errno.EPROTOTYPE:
                         print(
-                            f"repo: warning: git trace2 logging failed: {err}",
+                            f"mono: warning: git trace2 logging failed: {err}",
                             file=sys.stderr,
                         )
                         return None
@@ -341,14 +341,14 @@ class EventLog(object):
                         return f"af_unix:dgram:{path}"
                 except OSError as err:
                     print(
-                        f"repo: warning: git trace2 logging failed: {err}",
+                        f"mono: warning: git trace2 logging failed: {err}",
                         file=sys.stderr,
                     )
                     return None
             # Tried to open a socket but couldn't connect (SOCK_STREAM) or write
             # (SOCK_DGRAM).
             print(
-                "repo: warning: git trace2 logging failed: could not write to "
+                "mono: warning: git trace2 logging failed: could not write to "
                 "socket",
                 file=sys.stderr,
             )
@@ -367,7 +367,7 @@ class EventLog(object):
                 log_path = f.name
         except FileExistsError as err:
             print(
-                "repo: warning: git trace2 logging failed: %r" % err,
+                "mono: warning: git trace2 logging failed: %r" % err,
                 file=sys.stderr,
             )
             return None

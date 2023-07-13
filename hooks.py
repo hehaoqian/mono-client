@@ -256,7 +256,7 @@ class RepoHook(object):
             True if this hook is approved to run; False otherwise.
         """
         prompt = (
-            "Repo %s run the script:\n"
+            "Mono %s run the script:\n"
             "  %s\n"
             "\n"
             "Do you want to allow this script to run"
@@ -445,7 +445,7 @@ context['main'](**kwargs)
         # Bail with a nice error if we can't find the hook.
         if not os.path.isfile(self._script_fullpath):
             raise HookError(
-                "Couldn't find repo hook: %s" % self._script_fullpath
+                "Couldn't find mono hook: %s" % self._script_fullpath
             )
 
     def Run(self, **kwargs):

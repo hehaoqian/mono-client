@@ -52,7 +52,7 @@ class RepoWrapperUnitTest(RepoWrapperTestCase):
                     self.wrapper._Version()
         self.assertEqual(0, e.exception.code)
         self.assertEqual("", stderr.getvalue())
-        self.assertIn("repo launcher version", stdout.getvalue())
+        self.assertIn("mono launcher version", stdout.getvalue())
 
     def test_python_constraints(self):
         """The launcher should never require newer than main.py."""

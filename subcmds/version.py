@@ -26,7 +26,7 @@ class Version(Command, MirrorSafeCommand):
     wrapper_path = None
 
     COMMON = False
-    helpSummary = "Display the version of repo"
+    helpSummary = "Display the version of mono"
     helpUsage = """
 %prog
 """
@@ -39,19 +39,19 @@ class Version(Command, MirrorSafeCommand):
         # These might not be the same.  Report them both.
         src_ver = RepoSourceVersion()
         rp_ver = rp.bare_git.describe(HEAD)
-        print("repo version %s" % rp_ver)
+        print("mono version %s" % rp_ver)
         print("       (from %s)" % rem.url)
         print("       (tracking %s)" % branch.merge)
         print("       (%s)" % rp.bare_git.log("-1", "--format=%cD", HEAD))
 
         if self.wrapper_path is not None:
-            print("repo launcher version %s" % self.wrapper_version)
+            print("mono launcher version %s" % self.wrapper_version)
             print("       (from %s)" % self.wrapper_path)
 
             if src_ver != rp_ver:
                 print("       (currently at %s)" % src_ver)
 
-        print("repo User-Agent %s" % user_agent.repo)
+        print("mono User-Agent %s" % user_agent.repo)
         print("git %s" % git.version_tuple().full)
         print("git User-Agent %s" % user_agent.git)
         print("Python %s" % sys.version)

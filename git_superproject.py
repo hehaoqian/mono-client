@@ -148,7 +148,7 @@ class Superproject(object):
     def _LogMessagePrefix(self):
         """Returns the prefix string to be logged in each log message"""
         return (
-            f"repo superproject branch: {self._branch} url: {self._remote_url}"
+            f"mono superproject branch: {self._branch} url: {self._remote_url}"
         )
 
     def _LogError(self, fmt, *inputs):
@@ -453,7 +453,7 @@ def _PrintBetaNotice():
     """Print the notice of beta status."""
     print(
         "NOTICE: --use-superproject is in beta; report any issues to the "
-        "address described in `repo version`",
+        "address described in `mono version`",
         file=sys.stderr,
     )
 

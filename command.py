@@ -116,12 +116,12 @@ class Command(object):
     def OptionParser(self):
         if self._optparse is None:
             try:
-                me = "repo %s" % self.NAME
+                me = "mono %s" % self.NAME
                 usage = self.helpUsage.strip().replace("%prog", me)
             except AttributeError:
-                usage = "repo %s" % self.NAME
+                usage = "mono %s" % self.NAME
             epilog = (
-                "Run `repo help %s` to view the detailed manual." % self.NAME
+                "Run `mono help %s` to view the detailed manual." % self.NAME
             )
             self._optparse = optparse.OptionParser(usage=usage, epilog=epilog)
             self._CommonOptions(self._optparse)

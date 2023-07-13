@@ -59,7 +59,7 @@ for a commit.
 
 Only changed projects may contain commits, and commit status always starts with
 a space, and are part of last printed project.
-Unreachable revisions may occur if project is not up to date or if repo has not
+Unreachable revisions may occur if project is not up to date or if mono has not
 been initialized with all the groups, in which case some projects won't be
 synced and their revisions won't be found.
 

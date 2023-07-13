@@ -68,9 +68,9 @@ def get_version(opts):
     launcher = os.path.join(".", opts.launcher)
     cmd = [launcher, "--version"]
     ret = util.run(opts, cmd, encoding="utf-8", stdout=subprocess.PIPE)
-    m = re.search(r"repo launcher version ([0-9.]+)", ret.stdout)
+    m = re.search(r"mono launcher version ([0-9.]+)", ret.stdout)
     if not m:
-        sys.exit(f"{opts.launcher}: unable to detect repo version")
+        sys.exit(f"{opts.launcher}: unable to detect mono version")
     return m.group(1)
 
 

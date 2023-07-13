@@ -54,25 +54,25 @@ Displays detailed usage information about a command.
             print(fmt % (name, summary))
 
     def _PrintAllCommands(self):
-        print("usage: repo COMMAND [ARGS]")
+        print("usage: mono COMMAND [ARGS]")
         self.PrintAllCommandsBody()
 
     def PrintAllCommandsBody(self):
-        print("The complete list of recognized repo commands is:")
+        print("The complete list of recognized mono commands is:")
         commandNames = list(sorted(all_commands))
         self._PrintCommands(commandNames)
         print(
-            "See 'repo help <command>' for more information on a "
+            "See 'mono help <command>' for more information on a "
             "specific command."
         )
         print("Bug reports:", Wrapper().BUG_URL)
 
     def _PrintCommonCommands(self):
-        print("usage: repo COMMAND [ARGS]")
+        print("usage: mono COMMAND [ARGS]")
         self.PrintCommonCommandsBody()
 
     def PrintCommonCommandsBody(self):
-        print("The most commonly used repo commands are:")
+        print("The most commonly used mono commands are:")
 
         def gitc_supported(cmd):
             if not isinstance(cmd, GitcAvailableCommand) and not isinstance(
@@ -99,8 +99,8 @@ Displays detailed usage information about a command.
         self._PrintCommands(commandNames)
 
         print(
-            "See 'repo help <command>' for more information on a specific "
-            "command.\nSee 'repo help --all' for a complete list of recognized "
+            "See 'mono help <command>' for more information on a specific "
+            "command.\nSee 'mono help --all' for a complete list of recognized "
             "commands."
         )
         print("Bug reports:", Wrapper().BUG_URL)
@@ -128,7 +128,7 @@ Displays detailed usage information about a command.
                 self.nl()
                 self.nl()
 
-                me = "repo %s" % cmd.NAME
+                me = "mono %s" % cmd.NAME
                 body = body.strip()
                 body = body.replace("%prog", me)
 
@@ -200,7 +200,7 @@ Displays detailed usage information about a command.
                 cmd = all_commands[name](manifest=self.manifest)
             except KeyError:
                 print(
-                    "repo: '%s' is not a repo command." % name, file=sys.stderr
+                    "mono: '%s' is not a mono command." % name, file=sys.stderr
                 )
                 sys.exit(1)
 

@@ -26,13 +26,13 @@ _REPO_ALLOW_SHALLOW = os.environ.get("REPO_ALLOW_SHALLOW")
 class Init(InteractiveCommand, MirrorSafeCommand):
     COMMON = True
     MULTI_MANIFEST_SUPPORT = True
-    helpSummary = "Initialize a repo client checkout in the current directory"
+    helpSummary = "Initialize a mono client checkout in the current directory"
     helpUsage = """
 %prog [options] [manifest url]
 """
     helpDescription = """
-The '%prog' command is run once to install and initialize repo.
-The latest repo source code and manifest collection is downloaded
+The '%prog' command is run once to install and initialize mono.
+The latest mono source code and manifest collection is downloaded
 from the server and is installed in the .repo/ directory in the
 current working directory.
 
@@ -52,7 +52,7 @@ If the --standalone-manifest argument is set, the manifest will be downloaded
 directly from the specified --manifest-url as a static file (rather than
 setting up a manifest git checkout). With --standalone-manifest, the manifest
 will be fully static and will not be re-downloaded during subsesquent
-`repo init` and `repo sync` calls.
+`mono` and `mono sync` calls.
 
 The --reference option can be used to point to a directory that
 has the content of a --mirror sync. This will make the working
@@ -73,9 +73,9 @@ HTTP client or proxy configuration, but the Git binary works.
 
 # Switching Manifest Branches
 
-To switch to another manifest branch, `repo init -b otherbranch`
+To switch to another manifest branch, `mono init -b otherbranch`
 may be used in an existing client.  However, as this only updates the
-manifest, a subsequent `repo sync` (or `repo sync -d`) is necessary
+manifest, a subsequent `mono sync` (or `mono sync -d`) is necessary
 to update the working directory files.
 """
 
@@ -187,7 +187,7 @@ to update the working directory files.
                 )
             )
             print(
-                "If you want to change this, please re-run 'repo init' with "
+                "If you want to change this, please re-run 'mono init' with "
                 "--config-name"
             )
         return False
@@ -233,7 +233,7 @@ to update the working directory files.
         out = _Test()
 
         print()
-        print("Testing colorized output (for 'repo diff', 'repo status'):")
+        print("Testing colorized output (for 'mono diff', 'mono status'):")
 
         for c in ["black", "red", "green", "yellow", "blue", "magenta", "cyan"]:
             out.write(" ")
@@ -264,7 +264,7 @@ to update the working directory files.
 
         print()
         print(
-            "repo %shas been initialized in %s"
+            "mono %shas been initialized in %s"
             % (init_type, self.manifest.topdir)
         )
 
@@ -272,7 +272,7 @@ to update the working directory files.
         if current_dir != self.manifest.topdir:
             print(
                 "If this is not the directory in which you want to initialize "
-                "repo, please run:"
+                "mono, please run:"
             )
             print("   rm -r %s" % os.path.join(self.manifest.topdir, ".repo"))
             print("and try again.")
@@ -322,7 +322,7 @@ to update the working directory files.
         git_require(MIN_GIT_VERSION_HARD, fail=True)
         if not git_require(MIN_GIT_VERSION_SOFT):
             print(
-                "repo: warning: git-%s+ will soon be required; please upgrade "
+                "mono: warning: git-%s+ will soon be required; please upgrade "
                 "your version of git to maintain support."
                 % (".".join(str(x) for x in MIN_GIT_VERSION_SOFT),),
                 file=sys.stderr,
@@ -370,7 +370,7 @@ to update the working directory files.
         existing_checkout = self.manifest.manifestProject.Exists
         if not opt.quiet and existing_checkout:
             print(
-                "repo: reusing existing repo client checkout in",
+                "mono: reusing existing mono client checkout in",
                 self.manifest.topdir,
             )
 
