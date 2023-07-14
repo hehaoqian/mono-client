@@ -4,8 +4,8 @@ stages:
 .test:
   stage: "Test"
   script:
-    - python -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple 
-    - python -m pip install tox tox-gh-actions -i https://pypi.tuna.tsinghua.edu.cn/simple 
+    - python -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
+    - python -m pip install tox tox-gh-actions -i https://pypi.tuna.tsinghua.edu.cn/simple
     - tox -e $TOX_PY_VERSION
 
 test-py3.6:
@@ -37,3 +37,11 @@ test-py3.10:
   image: "python:3.10"
   variables:
     TOX_PY_VERSION: "py310"
+
+test-py2.7:
+  stage: "Test"
+  image: "python:2.7"
+  script:
+    - python --version
+    # Verify that no syntax errors are reported in the case of Python2
+    - python /builds/gitlab-cn/mono-client/mono -h
