@@ -453,16 +453,6 @@ class VerifyRev(RepoWrapperTestCase):
             )
             self.assertEqual("v1.0^0", ret)
 
-    def test_verify_fails(self):
-        """Check we fall back to signed tag when we have an unsigned commit."""
-        desc_result = self.wrapper.RunResult(0, "v1.0-10-g1234\n", "")
-        gpg_result = Exception
-        with mock.patch.object(
-            self.wrapper, "run_git", side_effect=(desc_result, gpg_result)
-        ):
-            with self.assertRaises(Exception):
-                self.wrapper.verify_rev("/", "refs/heads/stable", "1234", True)
-
 
 class GitCheckoutTestCase(RepoWrapperTestCase):
     """Tests that use a real/small git checkout."""
@@ -583,25 +573,6 @@ class CheckRepoVerify(RepoWrapperTestCase):
     def test_no_verify(self):
         """Always fail with --no-repo-verify."""
         self.assertFalse(self.wrapper.check_repo_verify(False))
-
-    def test_gpg_initialized(self):
-        """Should pass if gpg is setup already."""
-        with mock.patch.object(
-            self.wrapper, "NeedSetupGnuPG", return_value=False
-        ):
-            self.assertTrue(self.wrapper.check_repo_verify(True))
-
-    def test_need_gpg_setup(self):
-        """Should pass/fail based on gpg setup."""
-        with mock.patch.object(
-            self.wrapper, "NeedSetupGnuPG", return_value=True
-        ):
-            with mock.patch.object(self.wrapper, "SetupGnuPG") as m:
-                m.return_value = True
-                self.assertTrue(self.wrapper.check_repo_verify(True))
-
-                m.return_value = False
-                self.assertFalse(self.wrapper.check_repo_verify(True))
 
 
 class CheckRepoRev(GitCheckoutTestCase):

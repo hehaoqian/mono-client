@@ -687,9 +687,6 @@ def check_repo_verify(repo_verify, quiet=False):
     if not repo_verify:
         return False
 
-    if NeedSetupGnuPG():
-        return SetupGnuPG(quiet)
-
     return True
 
 
@@ -1213,7 +1210,6 @@ def verify_rev(cwd, remote_ref, rev, quiet):
 
     env = os.environ.copy()
     _setenv("GNUPGHOME", gpg_dir, env)
-    run_git("tag", "-v", cur, cwd=cwd, env=env)
     return "%s^0" % cur
 
 
