@@ -400,7 +400,7 @@ def InitParser(parser, gitc_init=False):
         default=True,
         dest="current_branch_only",
         action="store_true",
-        help="fetch only current manifest branch from server (default)",
+        help="fetch only current manifest branch from server (default)"
     )
     group.add_option(
         "--no-current-branch",
@@ -1319,7 +1319,7 @@ class Requirements(object):
 
     @classmethod
     def from_data(cls, data):
-        comment_line = re.compile(rb"^ *#")
+        comment_line = re.compile(br"^ *#")
         strip_data = b"".join(
             x for x in data.splitlines() if not comment_line.match(x)
         )
