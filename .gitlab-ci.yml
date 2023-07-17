@@ -1,12 +1,33 @@
 stages:
-  - "Test"
+  - "lint"
+  - "test"
+
+variables:
+  PIP_INDEX_URL: "https://pypi.tuna.tsinghua.edu.cn/simple"
+
+flake8:
+  stage: "lint"
+  image: "python:3.10"
+  script:
+    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
+    - python -m pip install flake8 -i $PIP_INDEX_URL
+    - python -m flake8 /builds/gitlab-cn/mono-client/mono
+
+black:
+  stage: "lint"
+  image: "python:3.10"
+  script:
+    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
+    - python -m pip install black -i $PIP_INDEX_URL
+    - python -m black --check --diff /builds/gitlab-cn/mono-client/mono
 
 .test:
-  stage: "Test"
+  stage: "test"
   script:
-    - python -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
-    - python -m pip install tox tox-gh-actions -i https://pypi.tuna.tsinghua.edu.cn/simple
+    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
+    - python -m pip install tox tox-gh-actions -i $PIP_INDEX_URL
     - tox -e $TOX_PY_VERSION
+  when: always
 
 test-py3.6:
   extends: ".test"
@@ -39,7 +60,7 @@ test-py3.10:
     TOX_PY_VERSION: "py310"
 
 test-py2.7:
-  stage: "Test"
+  stage: "test"
   image: "python:2.7"
   script:
     - python --version
