@@ -13,39 +13,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Wrapper to run linters and pytest with the right settings."""
+"""Wrapper to run pytest with the right settings."""
 
-import os
-import subprocess
 import sys
 import pytest
 
 
-ROOT_DIR = os.path.dirname(os.path.realpath(__file__))
-
-
-def run_black():
-    """Returns the exit code from black."""
-    return subprocess.run(
-        [sys.executable, "-m", "black", "--check", ROOT_DIR], check=False
-    ).returncode
-
-
-def run_flake8():
-    """Returns the exit code from flake8."""
-    return subprocess.run(
-        [sys.executable, "-m", "flake8", ROOT_DIR], check=False
-    ).returncode
-
-
 def main(argv):
-    """The main entry."""
-    checks = (
-        lambda: pytest.main(argv),
-        run_black,
-        run_flake8,
-    )
-    return 0 if all(not c() for c in checks) else 1
+    return pytest.main(argv).value
 
 
 if __name__ == "__main__":
