@@ -144,6 +144,7 @@ class Command(object):
         self, opts: optparse.Values
     ) -> optparse.Values:
         _optparse = optparse.OptionParser()
+        self._CommonOptions(_optparse)
         self._Options(_optparse)
         opts_default_values: optparse.Values = _optparse.get_default_values()
 
