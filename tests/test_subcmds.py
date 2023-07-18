@@ -23,13 +23,44 @@ import subcmds
 class AllCommands(unittest.TestCase):
     """Check registered all_commands."""
 
-    def test_required_basic(self):
-        """Basic checking of registered commands."""
-        # NB: We don't test all subcommands as we want to avoid "change
-        # detection" tests, so we just look for the most common/important ones
-        # here that are unlikely to ever change.
-        for cmd in {"cherry-pick", "help", "init", "start", "sync", "upload"}:
-            self.assertIn(cmd, subcmds.all_commands)
+    def test_all_commands(self):
+        self.assertFalse(
+            subcmds.SUB_COMMANDS_ALLOWLIST.intersection(
+                subcmds.SUB_COMMANDS_BLOCKLIST
+            ),
+        )
+        self.assertSetEqual(
+            subcmds.SUB_COMMANDS_ALLOWLIST, set(subcmds.all_commands.keys())
+        )
+        self.assertListEqual(
+            sorted(subcmds.all_commands.keys()),
+            [
+                "abandon",
+                "branch",
+                "branches",
+                "checkout",
+                "diff",
+                "diffmanifests",
+                "forall",
+                "grep",
+                "help",
+                "info",
+                "init",
+                "list",
+                "manifest",
+                "overview",
+                "prune",
+                "rebase",
+                "selfupdate",
+                "smartsync",
+                "stage",
+                "start",
+                "status",
+                "sync",
+                "upload",
+                "version",
+            ],
+        )
 
     def test_naming(self):
         """Verify we don't add things that we shouldn't."""

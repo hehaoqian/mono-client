@@ -14,9 +14,42 @@
 
 import os
 
+SUB_COMMANDS_BLOCKLIST = {
+    "download",
+    "cherry-pick",
+    "gitc-delete",
+    "gitc-init",
+}
+
+SUB_COMMANDS_ALLOWLIST = {
+    "abandon",
+    "branch",
+    "branches",
+    "checkout",
+    "diff",
+    "diffmanifests",
+    "forall",
+    "grep",
+    "help",
+    "info",
+    "init",
+    "list",
+    "manifest",
+    "overview",
+    "prune",
+    "rebase",
+    "selfupdate",
+    "smartsync",
+    "stage",
+    "start",
+    "status",
+    "sync",
+    "upload",
+    "version",
+}
+
 # A mapping of the subcommand name to the class that implements it.
 all_commands = {}
-commands_blocklist = ("download",)
 
 my_dir = os.path.dirname(__file__)
 for py in os.listdir(my_dir):
@@ -47,5 +80,5 @@ for py in os.listdir(my_dir):
 # Add 'branch' as an alias for 'branches'.
 all_commands["branch"] = all_commands["branches"]
 
-for k in commands_blocklist:
+for k in SUB_COMMANDS_BLOCKLIST:
     del all_commands[k]
