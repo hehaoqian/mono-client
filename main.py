@@ -482,33 +482,35 @@ class _Repo(object):
         return result
 
 
-def _CheckWrapperVersion(ver_str, repo_path):
-    """Verify the repo launcher is new enough for this checkout.
+def _CheckWrapperVersion(mono_launcher_version_str, mono_path):
+    """Verify the mono launcher is new enough for this checkout.
 
     Args:
-        ver_str: The version string passed from the repo launcher when it ran
-            us.
-        repo_path: The path to the repo launcher that loaded us.
+        mono_launcher_version_str: The version string passed from the mono
+                                   launcher when it ran us.
+        mono_path: The path to the mono launcher that loaded us.
     """
     # Refuse to work with really old wrapper versions.  We don't test these,
     # so might as well require a somewhat recent sane version.
-    # v1.15 of the repo launcher was released in ~Mar 2012.
-    MIN_REPO_VERSION = (1, 15)
-    min_str = ".".join(str(x) for x in MIN_REPO_VERSION)
+    # v3.0 of the mono launcher was released in 2023-07.
+    MIN_MONO_VERSION = (3, 0)
+    min_str = ".".join(str(x) for x in MIN_MONO_VERSION)
 
-    if not repo_path:
-        repo_path = "~/bin/repo"
+    if not mono_path:
+        mono_path = "~/bin/repo"
 
-    if not ver_str:
+    if not mono_launcher_version_str:
         print("no --wrapper-version argument", file=sys.stderr)
         sys.exit(1)
 
     # Pull out the version of the repo launcher we know about to compare.
-    exp = Wrapper().VERSION
-    ver = tuple(map(int, ver_str.split(".")))
+    mono_lastest_version = Wrapper().VERSION
+    mono_launcher_version = tuple(
+        map(int, mono_launcher_version_str.split("."))
+    )
 
-    exp_str = ".".join(map(str, exp))
-    if ver < MIN_REPO_VERSION:
+    mono_lastest_version_str = ".".join(map(str, mono_lastest_version))
+    if mono_launcher_version < MIN_MONO_VERSION:
         print(
             """
 mono: error:
@@ -519,23 +521,30 @@ mono: error:
 
     cp %s %s
 """
-            % (ver_str, min_str, exp_str, WrapperPath(), repo_path),
+            % (
+                mono_launcher_version_str,
+                min_str,
+                mono_lastest_version_str,
+                WrapperPath(),
+                mono_path,
+            ),
             file=sys.stderr,
         )
         sys.exit(1)
 
-    if exp > ver:
+    if mono_lastest_version > mono_launcher_version:
         print(
-            "\n... A new version of mono (%s) is available." % (exp_str,),
+            "\n... A new version of mono (%s) is available."
+            % (mono_lastest_version_str,),
             file=sys.stderr,
         )
-        if os.access(repo_path, os.W_OK):
+        if os.access(mono_path, os.W_OK):
             print(
                 """\
 ... You should upgrade soon:
     cp %s %s
 """
-                % (WrapperPath(), repo_path),
+                % (WrapperPath(), mono_path),
                 file=sys.stderr,
             )
         else:
@@ -546,7 +555,7 @@ mono: error:
 !!! The launcher is not writable.  Please talk to your sysadmin or distro
 !!! to get an update installed.
 """
-                % (WrapperPath(), repo_path),
+                % (WrapperPath(), mono_path),
                 file=sys.stderr,
             )
 

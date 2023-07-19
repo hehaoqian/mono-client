@@ -173,7 +173,7 @@ if not REPO_REV:
 BUG_URL = "https://jihulab.com/gitlab-cn/mono-client/-/issues"
 
 # increment this whenever we make important changes to this script
-VERSION = (2, 35)
+VERSION = (3, 0)
 
 # increment this if the MAINTAINER_KEYS block is modified
 KEYRING_VERSION = (2, 3)
@@ -1373,7 +1373,7 @@ class Requirements(object):
     def assert_all(self):
         """Assert all of the requirements are satisified."""
         # See if we need a repo launcher upgrade first.
-        self.assert_ver("repo", VERSION)
+        self.assert_ver("mono", VERSION)
 
         # Check python before we try to import the repo code.
         self.assert_ver("python", sys.version_info)

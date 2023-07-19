@@ -323,12 +323,12 @@ class Requirements(RepoWrapperTestCase):
 
     def test_assert_all_new_repo(self):
         """Check assert_all accepts new enough repo."""
-        reqs = self.wrapper.Requirements({"repo": {"hard": [1, 0]}})
+        reqs = self.wrapper.Requirements({"mono": {"hard": [1, 0]}})
         reqs.assert_all()
 
     def test_assert_all_old_repo(self):
         """Check assert_all rejects old repo."""
-        reqs = self.wrapper.Requirements({"repo": {"hard": [99999, 0]}})
+        reqs = self.wrapper.Requirements({"mono": {"hard": [99999, 0]}})
         with self.assertRaises(SystemExit):
             reqs.assert_all()
 
