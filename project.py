@@ -3765,7 +3765,7 @@ class MetaProject(Project):
             worktree=worktree,
             remote=RemoteSpec("origin"),
             relpath=".repo/%s" % name,
-            revisionExpr="refs/heads/master",
+            revisionExpr="refs/heads/main-jh",
             revisionId=None,
             groups=None,
         )
