@@ -191,6 +191,24 @@ class CopyLinkTestCase(unittest.TestCase):
         raise self.failureException(msg)
 
 
+class MetaProjectTestCase(unittest.TestCase):
+    def setUpMetaProject(self, tempdir):
+        repodir = os.path.join(tempdir, ".repo")
+        manifest_dir = os.path.join(repodir, "manifests")
+        manifest_file = os.path.join(repodir, manifest_xml.MANIFEST_FILE_NAME)
+        os.makedirs(manifest_dir)
+        manifest = manifest_xml.XmlManifest(repodir, manifest_file)
+
+        return project.MetaProject(
+            manifest, "test/manifest", os.path.join(tempdir, ".git"), tempdir
+        )
+
+    def test_init(self):
+        with TempGitTree() as tempdir:
+            project = self.setUpMetaProject(tempdir)
+            self.assertEqual(project.revisionExpr, "refs/heads/main-jh")
+
+
 class CopyFile(CopyLinkTestCase):
     """Check _CopyFile handling."""
 
