@@ -7,17 +7,15 @@ variables:
 
 flake8:
   stage: "lint"
-  image: "python:3.10"
+  image: registry.jihulab.com/gitlab-cn/mono-client/python3.10
   script:
-    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
     - python -m pip install flake8 -i $PIP_INDEX_URL
     - python -m flake8 /builds/gitlab-cn/mono-client/mono
 
 black:
   stage: "lint"
-  image: "python:3.10"
+  image: registry.jihulab.com/gitlab-cn/mono-client/python3.10
   script:
-    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
     - python -m pip install black -i $PIP_INDEX_URL
     - python -m black --check --diff /builds/gitlab-cn/mono-client/mono
 
