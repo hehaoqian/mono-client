@@ -4,17 +4,23 @@ stages:
 
 variables:
   PIP_INDEX_URL: "https://pypi.tuna.tsinghua.edu.cn/simple"
+  PYTHON_2_7_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python2.7"
+  PYTHON_3_6_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.6"
+  PYTHON_3_7_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.7"
+  PYTHON_3_8_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.8"
+  PYTHON_3_9_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.9"
+  PYTHON_3_10_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.10"
 
 flake8:
   stage: "lint"
-  image: registry.jihulab.com/gitlab-cn/mono-client/python3.10
+  image: $PYTHON_3_10_IMAGE
   script:
     - python -m pip install flake8 -i $PIP_INDEX_URL
     - python -m flake8 /builds/gitlab-cn/mono-client/mono
 
 black:
   stage: "lint"
-  image: registry.jihulab.com/gitlab-cn/mono-client/python3.10
+  image: $PYTHON_3_10_IMAGE
   script:
     - python -m pip install black -i $PIP_INDEX_URL
     - python -m black --check --diff /builds/gitlab-cn/mono-client/mono
@@ -41,37 +47,37 @@ black:
 
 test-py3.6:
   extends: ".test"
-  image: "python:3.6"
+  image: $PYTHON_3_6_IMAGE
   variables:
     TOX_PY_VERSION: "py36"
 
 test-py3.7:
   extends: ".test"
-  image: "python:3.7"
+  image: $PYTHON_3_7_IMAGE
   variables:
     TOX_PY_VERSION: "py37"
 
 test-py3.8:
   extends: ".test"
-  image: "python:3.8"
+  image: $PYTHON_3_8_IMAGE
   variables:
     TOX_PY_VERSION: "py38"
 
 test-py3.9:
   extends: ".test"
-  image: "python:3.9"
+  image: $PYTHON_3_9_IMAGE
   variables:
     TOX_PY_VERSION: "py39"
 
 test-py3.10:
   extends: ".test"
-  image: "python:3.10"
+  image: $PYTHON_3_10_IMAGE
   variables:
     TOX_PY_VERSION: "py310"
 
 test-py2.7:
   stage: "test"
-  image: "python:2.7"
+  image: $PYTHON_2_7_IMAGE
   script:
     - python --version
     # Verify that no syntax errors are reported in the case of Python2
