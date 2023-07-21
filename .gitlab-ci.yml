@@ -23,10 +23,22 @@ black:
 
 .test:
   stage: "test"
-  script:
+  before_script:
     - python -m pip install --upgrade pip -i $PIP_INDEX_URL
     - python -m pip install tox tox-gh-actions -i $PIP_INDEX_URL
+    - source tests/fixtures/assert.sh
+    # Set SSH private key
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - chmod 400 "$SSH_PRIVATE_KEY"
+    - ssh-add "$SSH_PRIVATE_KEY"
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "HOST *" > ~/.ssh/config
+    - echo "StrictHostKeyChecking no" >> ~/.ssh/config
+  script:
     - tox -e $TOX_PY_VERSION
+    - !reference [".e2e-test", script]
   when: always
 
 test-py3.6:
@@ -66,3 +78,24 @@ test-py2.7:
     - python --version
     # Verify that no syntax errors are reported in the case of Python2
     - python /builds/gitlab-cn/mono-client/mono -h
+
+.e2e-test:
+  script:
+    # mono install
+    - mkdir -p ~/.bin
+    - PATH="${HOME}/.bin:${PATH}"
+    - curl https://jihulab.com/gitlab-cn/mono-client/-/raw/main-jh/mono?inline=false > ~/.bin/mono
+    - chmod a+rx ~/.bin/mono
+    - mono_help_output=$(mono help)
+    - assert_contain "$mono_help_output" 'mono is not yet installed'
+    # mono init
+    - mkdir -p ~/test-mono && cd ~/test-mono
+    - mono init -u git@jihulab.com:test-mono/root-group.git -b main
+    - mono_help_output=$(mono help)
+    - assert_contain "$mono_help_output" 'upload'
+    - assert_contain "$mono_help_output" 'Upload changes for code review'
+    # mono sync
+    - mono sync
+    - ls_output=$(ls local-test-mono)
+    - assert_contain "$ls_output" 'repo1'
+    - assert_contain "$ls_output" 'repo2'
