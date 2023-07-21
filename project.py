@@ -1499,28 +1499,27 @@ class Project(object):
             self._CopyAndLinkFiles()
             return
 
-        if head == revid:
-            # No changes; don't do anything further.
-            #
-            # The copy/linkfile config may have changed.
-            self._CopyAndLinkFiles()
-            return
-
         branch = self.GetBranch(branch)
 
         if not branch.LocalMerge:
             # The current branch has no tracking configuration.
-            # Jump off it to a detached HEAD.
-            syncbuf.info(
-                self, "leaving %s; does not track upstream", branch.name
+            # if there is a remote branch with the same name, update to `branch.merge`.
+            branch_exists_on_remote: bool = (
+                R_REMOTES_ORIGIN + branch.name in all_refs
             )
-            try:
-                self._Checkout(revid, quiet=True)
-                if submodules:
-                    self._SyncSubmodules(quiet=True)
-            except GitError as e:
-                syncbuf.fail(self, e)
-                return
+            if branch_exists_on_remote:
+                branch.merge = R_HEADS + branch.name
+                branch.Save()
+
+        # If the current branch has tracking configuration.
+        # Then we should execute `git pull` first.
+        if branch.LocalMerge:
+            self.work_git.pull(self.remote.name, "--quiet", branch.name)
+
+        if head == revid:
+            # No changes; don't do anything further.
+            #
+            # The copy/linkfile config may have changed.
             self._CopyAndLinkFiles()
             return
 
@@ -1576,18 +1575,6 @@ class Project(object):
             syncbuf.fail(self, _DirtyError())
             return
 
-        # If the upstream switched on us, warn the user.
-        if branch.merge != self.revisionExpr:
-            if branch.merge and self.revisionExpr:
-                syncbuf.info(
-                    self,
-                    "manifest switched %s...%s",
-                    branch.merge,
-                    self.revisionExpr,
-                )
-            elif branch.merge:
-                syncbuf.info(self, "manifest no longer tracks %s", branch.merge)
-
         if cnt_mine < len(local_changes):
             # Upstream rebased. Not everything in HEAD was created by this user.
             syncbuf.info(
@@ -1597,11 +1584,6 @@ class Project(object):
             )
 
         branch.remote = self.GetRemote()
-        if not ID_RE.match(self.revisionExpr):
-            # In case of manifest sync the revisionExpr might be a SHA1.
-            branch.merge = self.revisionExpr
-            if not branch.merge.startswith("refs/"):
-                branch.merge = R_HEADS + branch.merge
         branch.Save()
 
         if cnt_mine > 0 and self.rebase:
@@ -1828,36 +1810,25 @@ class Project(object):
 
     def StartBranch(self, name, branch_merge="", revision=None):
         """Create a new branch off the manifest's revision."""
-        if not branch_merge:
-            branch_merge = self.revisionExpr
         head = self.work_git.GetHead()
         if head == (R_HEADS + name):
             return True
 
         all_refs = self.bare_ref.all
-        if R_HEADS + name in all_refs:
+        branch_exists_locally: bool = R_HEADS + name in all_refs
+        branch_exists_on_remote: bool = R_REMOTES_ORIGIN + name in all_refs
+        if branch_exists_locally or branch_exists_on_remote:
             return GitCommand(self, ["checkout", "-q", name, "--"]).Wait() == 0
-
-        # If remote has this branch, switch to the remote branch
-        # instread of creating new branch base on main branch.
-        #
-        # At the same time set upstream to main branch
-        if R_REMOTES_ORIGIN + name in all_refs:
-            if GitCommand(self, ["checkout", "-q", name]).Wait() == 0:
-                branch = self.GetBranch(name)
-                branch.merge = R_HEADS + branch_merge
-                branch.Save()
-                return True
-            return False
 
         # create a new branch
         branch = self.GetBranch(name)
         branch.remote = self.GetRemote()
-        branch.merge = branch_merge
-        if not branch.merge.startswith("refs/") and not ID_RE.match(
-            branch_merge
-        ):
-            branch.merge = R_HEADS + branch_merge
+        if branch_merge:
+            branch.merge = branch_merge
+            if not branch.merge.startswith("refs/") and not ID_RE.match(
+                branch_merge
+            ):
+                branch.merge = R_HEADS + branch_merge
 
         if revision is None:
             revid = self.GetRevisionId(all_refs)
