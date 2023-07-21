@@ -11,6 +11,4 @@ ENV PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 RUN python -m pip install --upgrade pip -i $PIP_INDEX_URL && \
     python -m pip install tox tox-gh-actions -i $PIP_INDEX_URL && \
     git clone https://github.com/torokmark/assert.sh.git && \
-    cd assert.sh && \
-    . ./assert.sh && \
-    pip install pipenv
+    command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )
