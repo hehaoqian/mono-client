@@ -604,7 +604,7 @@ class ProjectTest(ManifestPropertiesFetchedCorrectly):
             ) as mock_git_command:
                 project.StartBranch("remote_branch")
                 mock_git_command.assert_called_once_with(
-                    project, ["checkout", "-q", "remote_branch", "--"]
+                    project, ["checkout", "-q", "remote_branch"]
                 )
 
     def _setFakeRemoteBranch(self, gitDir: str) -> None:
