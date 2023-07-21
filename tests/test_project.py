@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest import mock
+from typing import List
 
 import error
 import manifest_xml
@@ -191,22 +192,32 @@ class CopyLinkTestCase(unittest.TestCase):
         raise self.failureException(msg)
 
 
-class MetaProjectTestCase(unittest.TestCase):
-    def setUpMetaProject(self, tempdir):
+class ProjectRevisionExprTestCase(unittest.TestCase):
+    def metaProjectArgs(self, tempdir) -> List:
         repodir = os.path.join(tempdir, ".repo")
         manifest_dir = os.path.join(repodir, "manifests")
         manifest_file = os.path.join(repodir, manifest_xml.MANIFEST_FILE_NAME)
         os.makedirs(manifest_dir)
         manifest = manifest_xml.XmlManifest(repodir, manifest_file)
 
-        return project.MetaProject(
-            manifest, "test/manifest", os.path.join(tempdir, ".git"), tempdir
-        )
+        return [
+            manifest,
+            "test/manifest",
+            os.path.join(tempdir, ".git"),
+            tempdir,
+        ]
 
-    def test_init(self):
+    def test_revision_expr(self):
         with TempGitTree() as tempdir:
-            project = self.setUpMetaProject(tempdir)
-            self.assertEqual(project.revisionExpr, "refs/heads/main-jh")
+            init_args = self.metaProjectArgs(tempdir)
+
+            meta_project = project.MetaProject(*init_args)
+            repo_project = project.RepoProject(*init_args)
+            manifest_project = project.ManifestProject(*init_args)
+
+            self.assertEqual(meta_project.revisionExpr, "refs/heads/master")
+            self.assertEqual(repo_project.revisionExpr, "refs/heads/main-jh")
+            self.assertEqual(manifest_project.revisionExpr, "refs/heads/main")
 
 
 class CopyFile(CopyLinkTestCase):

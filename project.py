@@ -3736,7 +3736,7 @@ class MetaProject(Project):
             worktree=worktree,
             remote=RemoteSpec("origin"),
             relpath=".repo/%s" % name,
-            revisionExpr="refs/heads/main-jh",
+            revisionExpr="refs/heads/master",
             revisionId=None,
             groups=None,
         )
@@ -3775,6 +3775,10 @@ class MetaProject(Project):
 class RepoProject(MetaProject):
     """The MetaProject for repo itself."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.revisionExpr = "refs/heads/main-jh"
+
     @property
     def LastFetch(self):
         try:
@@ -3786,6 +3790,10 @@ class RepoProject(MetaProject):
 
 class ManifestProject(MetaProject):
     """The MetaProject for manifests."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.revisionExpr = "refs/heads/main"
 
     def MetaBranchSwitch(self, submodules=False):
         """Prepare for manifest branch switch."""
