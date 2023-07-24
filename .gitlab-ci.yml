@@ -96,7 +96,7 @@ unittest-py3.10:
   variables:
     TOX_PY_VERSION: "py310"
 
-unittest-py2.7:
+e2e-test-py2.7:
   stage: "test"
   image: $PYTHON_2_7_IMAGE
   script:
