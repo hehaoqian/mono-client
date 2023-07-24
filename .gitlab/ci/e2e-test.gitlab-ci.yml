@@ -1,7 +1,6 @@
 .e2e-test-base:
   stage: "test"
   before_script:
-    - source /assert.sh/assert.sh
     # Set SSH private key
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
@@ -11,24 +10,7 @@
     - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
   script:
-    # mono install
-    - mkdir -p ~/.bin
-    - PATH="${HOME}/.bin:${PATH}"
-    - curl https://jihulab.com/gitlab-cn/mono-client/-/raw/main-jh/mono?inline=false > ~/.bin/mono
-    - chmod a+rx ~/.bin/mono
-    - mono_help_output=$(mono help)
-    - assert_contain "$mono_help_output" 'mono is not yet installed'
-    # mono init
-    - mkdir -p ~/test-mono && cd ~/test-mono
-    - mono init -u git@jihulab.com:test-mono/root-group.git -b main
-    - mono_help_output=$(mono help)
-    - assert_contain "$mono_help_output" 'upload'
-    - assert_contain "$mono_help_output" 'Upload changes for code review'
-    # mono sync
-    - mono sync
-    - ls_output=$(ls local-test-mono)
-    - assert_contain "$ls_output" 'repo1'
-    - assert_contain "$ls_output" 'repo2'
+    - bash tests/e2e/test_install_init_sync.sh
   when: always
 
 e2e-test-py2.7:
