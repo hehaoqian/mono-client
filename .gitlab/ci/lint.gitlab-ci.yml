@@ -1,0 +1,13 @@
+flake8:
+  stage: "lint"
+  image: $PYTHON_3_10_IMAGE
+  script:
+    - python -m pip install flake8 -i $PIP_INDEX_URL
+    - python -m flake8 /builds/gitlab-cn/mono-client/mono
+
+black:
+  stage: "lint"
+  image: $PYTHON_3_10_IMAGE
+  script:
+    - python -m pip install black -i $PIP_INDEX_URL
+    - python -m black --check --diff /builds/gitlab-cn/mono-client/mono

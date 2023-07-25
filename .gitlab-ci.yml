@@ -4,65 +4,14 @@ stages:
 
 variables:
   PIP_INDEX_URL: "https://pypi.tuna.tsinghua.edu.cn/simple"
+  PYTHON_2_7_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python2.7"
+  PYTHON_3_6_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.6"
+  PYTHON_3_7_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.7"
+  PYTHON_3_8_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.8"
+  PYTHON_3_9_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.9"
+  PYTHON_3_10_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.10"
 
-flake8:
-  stage: "lint"
-  image: "python:3.10"
-  script:
-    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
-    - python -m pip install flake8 -i $PIP_INDEX_URL
-    - python -m flake8 /builds/gitlab-cn/mono-client/mono
-
-black:
-  stage: "lint"
-  image: "python:3.10"
-  script:
-    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
-    - python -m pip install black -i $PIP_INDEX_URL
-    - python -m black --check --diff /builds/gitlab-cn/mono-client/mono
-
-.test:
-  stage: "test"
-  script:
-    - python -m pip install --upgrade pip -i $PIP_INDEX_URL
-    - python -m pip install tox tox-gh-actions -i $PIP_INDEX_URL
-    - tox -e $TOX_PY_VERSION
-  when: always
-
-test-py3.6:
-  extends: ".test"
-  image: "python:3.6"
-  variables:
-    TOX_PY_VERSION: "py36"
-
-test-py3.7:
-  extends: ".test"
-  image: "python:3.7"
-  variables:
-    TOX_PY_VERSION: "py37"
-
-test-py3.8:
-  extends: ".test"
-  image: "python:3.8"
-  variables:
-    TOX_PY_VERSION: "py38"
-
-test-py3.9:
-  extends: ".test"
-  image: "python:3.9"
-  variables:
-    TOX_PY_VERSION: "py39"
-
-test-py3.10:
-  extends: ".test"
-  image: "python:3.10"
-  variables:
-    TOX_PY_VERSION: "py310"
-
-test-py2.7:
-  stage: "test"
-  image: "python:2.7"
-  script:
-    - python --version
-    # Verify that no syntax errors are reported in the case of Python2
-    - python /builds/gitlab-cn/mono-client/mono -h
+include:
+  - local: .gitlab/ci/lint.gitlab-ci.yml
+  - local: .gitlab/ci/unittest.gitlab-ci.yml
+  - local: .gitlab/ci/e2e-test.gitlab-ci.yml
