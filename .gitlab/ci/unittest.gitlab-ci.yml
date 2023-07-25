@@ -1,37 +1,29 @@
 .unittest-base:
   stage: "test"
   before_script:
-    - python -m pip install tox tox-gh-actions -i $PIP_INDEX_URL
+    - export GIT_AUTHOR_NAME="Repo test author"
+    - export GIT_COMMITTER_NAME="Repo test committer"
+    - export EMAIL="repo@gerrit.nodomain"
   script:
-    - tox -e $TOX_PY_VERSION
+    - ./run_tests
   when: always
 
 unittest-py3.6:
   extends: ".unittest-base"
   image: $PYTHON_3_6_IMAGE
-  variables:
-    TOX_PY_VERSION: "py36"
 
 unittest-py3.7:
   extends: ".unittest-base"
   image: $PYTHON_3_7_IMAGE
-  variables:
-    TOX_PY_VERSION: "py37"
 
 unittest-py3.8:
   extends: ".unittest-base"
   image: $PYTHON_3_8_IMAGE
-  variables:
-    TOX_PY_VERSION: "py38"
 
 unittest-py3.9:
   extends: ".unittest-base"
   image: $PYTHON_3_9_IMAGE
-  variables:
-    TOX_PY_VERSION: "py39"
 
 unittest-py3.10:
   extends: ".unittest-base"
   image: $PYTHON_3_10_IMAGE
-  variables:
-    TOX_PY_VERSION: "py310"
