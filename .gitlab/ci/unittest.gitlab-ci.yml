@@ -1,0 +1,29 @@
+.unittest-base:
+  stage: "test"
+  before_script:
+    - export GIT_AUTHOR_NAME="Repo test author"
+    - export GIT_COMMITTER_NAME="Repo test committer"
+    - export EMAIL="repo@gerrit.nodomain"
+  script:
+    - ./run_tests
+  when: always
+
+unittest-py3.6:
+  extends: ".unittest-base"
+  image: $PYTHON_3_6_IMAGE
+
+unittest-py3.7:
+  extends: ".unittest-base"
+  image: $PYTHON_3_7_IMAGE
+
+unittest-py3.8:
+  extends: ".unittest-base"
+  image: $PYTHON_3_8_IMAGE
+
+unittest-py3.9:
+  extends: ".unittest-base"
+  image: $PYTHON_3_9_IMAGE
+
+unittest-py3.10:
+  extends: ".unittest-base"
+  image: $PYTHON_3_10_IMAGE
