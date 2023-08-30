@@ -1052,11 +1052,12 @@ class Project(object):
     def GetUploadableBranch(self, branch_name):
         """Get a single uploadable branch, or None."""
         branch = self.GetBranch(branch_name)
-        base = branch.LocalMerge
-        if branch.LocalMerge:
-            rb = ReviewableBranch(self, branch, base)
-            if rb.commits:
-                return rb
+        base = branch.LocalMerge or self.GetRevisionId()
+
+        rb = ReviewableBranch(self, branch, base)
+        if rb.commits:
+            return rb
+
         return None
 
     def UploadForReview(
@@ -1082,10 +1083,6 @@ class Project(object):
             raise GitError("not currently on a branch")
 
         branch = self.GetBranch(branch)
-        if not branch.LocalMerge:
-            raise GitError("branch %s does not track a remote" % branch.name)
-        if not branch.remote.review:
-            raise GitError("remote %s has no review url" % branch.remote.name)
 
         # Basic validity check on label syntax.
         for label in labels:
@@ -1098,7 +1095,7 @@ class Project(object):
         if dest_branch is None:
             dest_branch = self.dest_branch
         if dest_branch is None:
-            dest_branch = branch.merge
+            dest_branch = branch.merge or self.revisionExpr
         if dest_branch.startswith(R_HEADS):
             dest_branch = dest_branch[len(R_HEADS) :]
 
@@ -1112,9 +1109,6 @@ class Project(object):
         cmd = ["push"]
         if dryrun:
             cmd.append("-n")
-
-        if url.startswith("ssh://"):
-            cmd.append("--receive-pack=gerrit receive-pack")
 
         # This stops git from pushing all reachable annotated tags when
         # push.followTags is configured. Gerrit does not accept any tags
