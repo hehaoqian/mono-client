@@ -737,6 +737,7 @@ class Branch(object):
     def LocalMerge(self):
         """Convert the merge spec to a local name."""
         if self.remote and self.merge:
+            # Like "refs/remotes/origin/feature1"
             return self.remote.ToLocal(self.merge)
         return None
 

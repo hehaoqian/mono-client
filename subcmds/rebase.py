@@ -17,6 +17,7 @@ import sys
 from color import Coloring
 from command import Command
 from git_command import GitCommand
+from git_refs import R_REMOTES_ORIGIN
 
 
 class RebaseColoring(Coloring):
@@ -155,29 +156,22 @@ branch but need to incorporate new upstream changes "underneath" them.
                 continue
 
             upbranch = project.GetBranch(cb)
-            if not upbranch.LocalMerge:
-                if one_project:
-                    print(
-                        "error: project %s does not track any remote branches"
-                        % _RelPath(project),
-                        file=sys.stderr,
-                    )
-                    return 1
-                # Ignore branches without remotes.
-                continue
 
             args = common_args[:]
             if opt.onto_manifest:
                 args.append("--onto")
                 args.append(project.revisionExpr)
 
-            args.append(upbranch.LocalMerge)
+            rebase_from = (
+                upbranch.LocalMerge or R_REMOTES_ORIGIN + project.revisionExpr
+            )
+            args.append(rebase_from)
 
             out.project(
                 "project %s: rebasing %s -> %s",
                 _RelPath(project),
                 cb,
-                upbranch.LocalMerge,
+                rebase_from,
             )
             out.nl()
             out.flush()

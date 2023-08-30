@@ -493,7 +493,7 @@ def _CheckWrapperVersion(mono_launcher_version_str, mono_path):
     # Refuse to work with really old wrapper versions.  We don't test these,
     # so might as well require a somewhat recent sane version.
     # v3.0 of the mono launcher was released in 2023-07.
-    MIN_MONO_VERSION = (3, 0)
+    MIN_MONO_VERSION = (3, 3, 0)
     min_str = ".".join(str(x) for x in MIN_MONO_VERSION)
 
     if not mono_path:
