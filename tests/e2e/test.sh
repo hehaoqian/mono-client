@@ -15,8 +15,8 @@ assert_contain "$mono_help_output" 'mono is not yet installed'
 # mono init
 mkdir -p ~/test-mono && cd ~/test-mono
 mono init -u git@jihulab.com:test-mono/root-group.git -b main
-echo CI_COMMIT_BRANCH = $CI_COMMIT_BRANCH
-cd .repo/repo && git checkout $CI_COMMIT_BRANCH && cd ../..
+echo CI_COMMIT_SHA = $CI_COMMIT_SHA
+cd .repo/repo && git checkout $CI_COMMIT_SHA && cd ../..
 cp .repo/repo/mono ~/.bin/mono # Update mono launcher to latest version
 mono_help_output=$(mono help)
 assert_contain "$mono_help_output" 'upload'
