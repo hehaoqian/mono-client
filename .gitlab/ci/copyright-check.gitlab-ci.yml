@@ -1,0 +1,14 @@
+copyright verification:
+  stage: "legal compliance check"
+  before_script:
+    # Set SSH private key
+    - eval $(ssh-agent -s)
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "HOST *" > ~/.ssh/config
+    - echo "StrictHostKeyChecking no" >> ~/.ssh/config
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+  image: $PYTHON_3_10_IMAGE
+  script:
+    - bash .gitlab/ci/copyright-check.sh

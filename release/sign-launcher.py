@@ -13,6 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     16 17 18 19 20 21 22 78 80
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 """Helper tool for signing repo launcher scripts correctly.
 
 This is intended to be run only by the official Repo release managers.

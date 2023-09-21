@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 38
+#     43 44 64 85 87 199 245 276 284 334
+#     382
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 import os
 import sys
 
