@@ -128,6 +128,7 @@ class Progress(object):
                 return
 
     def _write(self, s):
+        # return
         s = "\r" + s
         if self._elide:
             col = os.get_terminal_size(sys.stderr.fileno()).columns

@@ -341,6 +341,7 @@ class GitCommand(object):
 
             try:
                 self.stdout, self.stderr = p.communicate(input=input)
+                # print(f"🍎 stdout={self.stdout}, stderr={self.stderr}")
             finally:
                 if ssh_proxy:
                     ssh_proxy.remove_client(p)

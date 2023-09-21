@@ -710,21 +710,25 @@ later is required to fix a server side protocol bug.
         jobs = opt.jobs_network
         fetched = set()
         remote_fetched = set()
+        # NOTE(luzhiyuan) 开始打印 Fetching 的日志
         pm = Progress(
             "Fetching",
             len(projects),
             delay=False,
             quiet=opt.quiet,
-            show_elapsed=True,
+            show_elapsed=False,
             elide=True,
         )
+        a = 1
+        a = 2
+        a = 3
 
         self._sync_dict = multiprocessing.Manager().dict()
         sync_event = _threading.Event()
 
         def _MonitorSyncLoop():
             while True:
-                pm.update(inc=0, msg=self._GetSyncProgressMessage())
+                # pm.update(inc=0, msg=self._GetSyncProgressMessage())
                 if sync_event.wait(timeout=1):
                     return
 
@@ -803,6 +807,7 @@ later is required to fix a server side protocol bug.
                     projects_list,
                     chunksize=chunksize,
                 )
+                # print("🍎 results", len(list(results)), '\n\n')
                 if not _ProcessResults(results):
                     ret = False
                     pool.close()

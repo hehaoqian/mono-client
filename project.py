@@ -2476,6 +2476,8 @@ class Project(object):
         retry_cur_sleep = retry_sleep_initial_sec
         ok = prune_tried = False
         for try_n in range(retry_fetches):
+            # NOTE(luzhiyuan) 这里是要密码的地方
+            # 当 repo1 是 private project 时，是会要密码的。
             gitcmd = GitCommand(
                 self,
                 cmd,
