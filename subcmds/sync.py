@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 227
+#     232 460 466 593 596 1595 1596 1718 1807 1830
+#     1852 1862
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 import collections
 import functools
 import http.cookiejar as cookielib

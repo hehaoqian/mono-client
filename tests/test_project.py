@@ -12,6 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 24
+#     25 26 27 28 29 30 31 40 41 49
+#     87 88 89 90 91 92 93 94 95 96
+#     97 98 99 100 101 102 103 104 105 106
+#     107 108 109 110 111 112 113 114 115 212
+#     213 214 215 216 217 218 219 220 221 222
+#     223 224 225 226 227 228 229 230 231 232
+#     233 234 235 236 237 238 239 601 602 603
+#     604 605 606 607 608 609 610 611 612 613
+#     614 615 616 617 618 619 620 621 622 623
+#     624 625 626 627 628 629 630 631 632
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 """Unittests for the project.py module."""
 
 import contextlib

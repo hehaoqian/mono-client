@@ -12,6 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 86
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 import optparse
 
 from color import Coloring

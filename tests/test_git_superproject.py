@@ -12,6 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 24
+#     25 502 503 504 505 506 507 508 509 510
+#     511 512 513 514 515 516 517 518 522 523
+#     524 525 526 527 528 529 530 531 532 533
+#     534 535 536 537 538 539 540
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 """Unittests for the git_superproject.py module."""
 
 import json

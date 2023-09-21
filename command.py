@@ -12,6 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 24
+#     25 31 130 133 135 140 143 144 145 146
+#     147 148 149 150 151 152 153 154 155 156
+#     157 158 159 160 161 162 163 164 165 166
+#     167
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 import multiprocessing
 import os
 import optparse

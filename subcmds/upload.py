@@ -12,6 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 24
+#     25 42 117 118 119 120 121 135 136 152
+#     250 254 356 372 373 374 375 376 377 378
+#     379 380 381 382 383 384 385 386 387 623
+#     712 736 740
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 import copy
 import functools
 import optparse

@@ -14,6 +14,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     17 18 19 20 21 22 23 24 25 26
+#     27 28 90 98 105 112 161 167 173 209
+#     219 330 361 497 498 501 502 503 507 508
+#     509 511 512 514 519 520 521 522 524 525
+#     528 529 531 536 537 538 539 540 541 542
+#     547 549 550 553 559 570 802 850
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 """The repo tool.
 
 People shouldn't run this directly; instead, they should use the `repo` wrapper
