@@ -322,7 +322,7 @@ if not REPO_REV:
 BUG_URL = "https://jihulab.com/gitlab-cn/mono-client/-/issues"
 
 # increment this whenever we make important changes to this script
-VERSION = (3, 3, 0)
+VERSION = (3, 4, 0)
 
 # increment this if the MAINTAINER_KEYS block is modified
 KEYRING_VERSION = (2, 3)

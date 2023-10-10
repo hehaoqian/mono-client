@@ -12,6 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# This file has been modified by Jihu GitLab.
+# These modified lines (line number) are:
+#
+#     15 16 17 18 19 20 21 22 23 928
+#     929 930 931 932 933 934 935 936 937 938
+#     939 940 941 942 943 944 945 946 947 948
+#
+# These modified lines apply to the `JIHU_LICENSE` file in the current repository.
+
 """Unittests for the manifest_xml.py module."""
 
 import os
@@ -915,6 +924,27 @@ class DefaultElementTests(ManifestParseTestCase):
         self.assertNotEqual(b, a.remote)
         self.assertNotEqual(a, 123)
         self.assertNotEqual(a, None)
+
+    def test_enable_central_ci_pipeline(self):
+        manifest = self.getXmlManifest(
+            '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+            '<default gitlab-url="http://example.com" enable-central-ci-pipeline="true"/>'
+            "</manifest>"
+        )
+        self.assertTrue(manifest.default.enable_central_ci_pipeline)
+        self.assertEqual(manifest.default.gitlab_url, "http://example.com")
+
+        with self.assertRaises(error.ManifestParseError) as err:
+            invalid_manifest = self.getXmlManifest(
+                '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+                '<default enable-central-ci-pipeline="true"/>'
+                "</manifest>"
+            )
+            invalid_manifest.default
+        self.assertEqual(
+            str(err.exception),
+            "gitlab-url must be specified when enable-central-ci-pipeline is true",
+        )
 
 
 class RemoteElementTests(ManifestParseTestCase):
