@@ -16,10 +16,19 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 42 117 118 119 120 121 135 136 152
-#     250 254 356 372 373 374 375 376 377 378
-#     379 380 381 382 383 384 385 386 387 623
-#     712 736 740
+#     25 26 27 28 29 30 31 32 33 34
+#     40 41 49 50 51 54 55 123 124 125
+#     126 127 128 129 130 131 132 133 134 135
+#     136 137 138 139 140 141 142 143 144 145
+#     146 147 148 149 150 151 152 153 154 155
+#     156 157 158 159 160 161 162 163 164 165
+#     166 167 168 169 170 171 172 173 174 175
+#     176 177 178 179 180 181 182 183 184 185
+#     193 194 195 196 197 211 212 228 326 330
+#     432 448 449 450 451 452 453 454 455 456
+#     457 458 459 460 461 462 463 575 576 577
+#     701 736 748 749 750 751 752 753 754 797
+#     821 825
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -28,7 +37,8 @@ import functools
 import optparse
 import re
 import sys
-from typing import List
+from typing import List, Set
+from urllib.parse import urlparse
 
 from command import DEFAULT_LOCAL_JOBS, InteractiveCommand
 from editor import Editor
@@ -36,10 +46,13 @@ from error import UploadError
 from git_command import GitCommand
 from git_refs import R_HEADS
 from hooks import RepoHook
-from project import ReviewableBranch
+from project import ReviewableBranch, ManifestProject
+from manifest_xml import XmlManifest
+from gitlab import GitlabAPI
 
 
 _DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 15
+PipelineUrl = str
 
 
 def _VerifyPendingCommits(branches: List[ReviewableBranch]) -> bool:
@@ -105,6 +118,69 @@ def _SplitEmails(values):
     for value in values:
         result.extend([s.strip() for s in value.split(",")])
     return result
+
+
+class GitlabCentralCiHelper:
+    CI_PROJECT_NAME = "monorepo-ci-project"
+
+    def __init__(self, manifest: XmlManifest):
+        self.manifest = manifest
+        self.manifest_project: ManifestProject = manifest.manifestProject
+
+        # NOTE: .git/config does not allow keys to have underscores :(
+        self.access_token_config_key = "manifest.gitlab-personal-access-token"
+
+        gitlab_url = urlparse(self.manifest.default.gitlab_url)
+        self.gitlab_api = GitlabAPI(
+            gitlab_url.netloc, gitlab_url.scheme == "https"
+        )
+
+        root_group_of_projects: str = self.manifest.projects[0].RootGroup
+        self.ci_project_path = (
+            f"{root_group_of_projects}/{self.CI_PROJECT_NAME}"
+        )
+
+    def TriggerPipeline(self, feature_branch: str) -> None:
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return
+
+        pipeline_url = self.gitlab_api.TriggerPipeline(
+            token=access_token,
+            project_path=self.ci_project_path,
+            branch="main",
+            variables={
+                "MONOREPO_FEATURE_BRANCH": feature_branch,
+            },
+        )
+        print(f"✅ Triggered pipeline: {pipeline_url}")
+
+    def _GetAccessToken(self) -> str:
+        access_token: str = self.manifest_project.config.GetString(
+            self.access_token_config_key
+        )
+        if not access_token:
+            prompt = (
+                "To trigger the central ci pipeline, You need to fill in Personal Access Token.\n"
+                "Related document: https://docs.gitlab.cn/jh/user/profile/personal_access_tokens.html\n"
+                "Please enter your Token (Press Enter to skip): "
+            )
+            access_token = input(prompt).strip()
+
+        while access_token and not self.gitlab_api.AccessTokenIsValid(
+            access_token
+        ):
+            prompt = (
+                "Your Personal Access Token is unavailable (expired or deleted).\n"
+                "Please enter your new Token (Press Enter to skip): "
+            )
+            access_token = input(prompt).strip()
+
+        # NOTE: Even if the user enters a null value, we save it.
+        self.manifest_project.config.SetString(
+            self.access_token_config_key, access_token or None
+        )
+        return access_token
 
 
 class Upload(InteractiveCommand):
@@ -496,7 +572,9 @@ threshold to a different value.
         except (AttributeError, IndexError):
             return ""
 
-    def _UploadAndReport(self, opt, todo, original_people):
+    def _UploadAndReport(
+        self, opt, todo: List[ReviewableBranch], original_people
+    ):
         have_errors = False
         for branch in todo:
             try:
@@ -655,7 +733,7 @@ threshold to a different value.
         for branch in todo:
             if branch.uploaded:
                 print(
-                    "[OK    ] %-15s %s"
+                    "✅ %-15s %s"
                     % (
                         branch.project.RelPath(local=opt.this_manifest_only)
                         + "/",
@@ -666,6 +744,13 @@ threshold to a different value.
 
         if have_errors:
             sys.exit(1)
+
+        if self.manifest.default.enable_central_ci_pipeline:
+            print("\nTriggering central ci pipeline...")
+            gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
+            branch_names: Set[str] = {branch.name for branch in todo}
+            for branch_name in branch_names:
+                gitlab_central_ci_helper.TriggerPipeline(branch_name)
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:

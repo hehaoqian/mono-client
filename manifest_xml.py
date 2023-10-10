@@ -15,7 +15,9 @@
 # This file has been modified by Jihu GitLab.
 # These modified lines (line number) are:
 #
-#     15 16 17 18 19 20 21 484
+#     15 16 17 18 19 20 21 22 23 145
+#     146 488 625 626 627 628 629 630 631 632
+#     1714 1715 1716 1717 1718 1719 1720 1721 1722 1723
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -140,6 +142,8 @@ class _Default(object):
     sync_c = False
     sync_s = False
     sync_tags = True
+    gitlab_url = None
+    enable_central_ci_pipeline = None
 
     def __eq__(self, other):
         if not isinstance(other, _Default):
@@ -618,6 +622,14 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         if not d.sync_tags:
             have_default = True
             e.setAttribute("sync-tags", "false")
+        if d.enable_central_ci_pipeline:
+            have_default = True
+            e.setAttribute(
+                "enable-central-ci-pipeline", d.enable_central_ci_pipeline
+            )
+        if d.gitlab_url:
+            have_default = True
+            e.setAttribute("gitlab-url", d.gitlab_url)
         if have_default:
             root.appendChild(e)
             root.appendChild(doc.createTextNode(""))
@@ -1699,6 +1711,16 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         d.sync_c = XmlBool(node, "sync-c", False)
         d.sync_s = XmlBool(node, "sync-s", False)
         d.sync_tags = XmlBool(node, "sync-tags", True)
+        d.enable_central_ci_pipeline = XmlBool(
+            node, "enable-central-ci-pipeline", False
+        )
+        d.gitlab_url = node.getAttribute("gitlab-url") or None
+
+        if d.enable_central_ci_pipeline and not d.gitlab_url:
+            raise ManifestParseError(
+                "gitlab-url must be specified when enable-central-ci-pipeline is true"
+            )
+
         return d
 
     def _ParseNotice(self, node):

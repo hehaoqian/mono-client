@@ -16,16 +16,18 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 26 27 28 29 30 31 46 68 69
-#     70 71 72 73 74 75 76 77 898 1072
-#     1073 1074 1075 1076 1077 1115 1116 1117 1123 1136
-#     1137 1138 1139 1140 1141 1147 1153 1158 1159 1160
-#     1161 1162 1163 1164 1165 1166 1167 1168 1169 1170
-#     1171 1172 1173 1174 1440 1517 1518 1519 1521 1522
-#     1523 1524 1525 1526 1527 1528 1529 1530 1531 1532
-#     1533 1745 1805 1829 1830 1831 1834 1837 1838 1839
-#     1840 1841 1842 3070 3750 3789 3790 3791 3792 3805
-#     3806 3807 3808 4116 4365 4436 4438
+#     25 26 27 28 29 30 31 32 33 48
+#     70 71 72 73 74 75 76 77 78 79
+#     708 709 710 711 712 713 714 715 716 717
+#     718 719 720 721 722 723 724 725 726 919
+#     1093 1094 1095 1096 1097 1098 1136 1137 1138 1144
+#     1157 1158 1159 1160 1161 1162 1168 1174 1179 1180
+#     1181 1182 1183 1184 1185 1186 1187 1188 1189 1190
+#     1191 1192 1193 1194 1195 1461 1538 1539 1540 1542
+#     1543 1544 1545 1546 1547 1548 1549 1550 1551 1552
+#     1553 1554 1766 1826 1850 1851 1852 1855 1858 1859
+#     1860 1861 1862 1863 3091 3771 3810 3811 3812 3813
+#     3826 3827 3828 3829 4137 4386 4457 4459
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -702,6 +704,25 @@ class Project(object):
         return platform_utils.isdir(self.gitdir) and platform_utils.isdir(
             self.objdir
         )
+
+    @property
+    def RootGroup(self) -> str:
+        """
+        Obtain the root group of the project's remote URL.
+
+        Eg:
+            http://jihulab.com/rootgroup/subgroup/repo1.git      -> rootgroup
+            ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git -> rootgroup
+            git@jihulab.com:rootgroup/subgroup/repo1.git         -> rootgroup
+        """
+        repo_url = self.remote.url
+        url_has_protocol = "://" in repo_url
+        if url_has_protocol:
+            root_group = repo_url.split("://")[1].split("/")[1]
+        else:
+            root_group = repo_url.split(":")[1].split("/")[0]
+
+        return root_group.strip("/")
 
     @property
     def CurrentBranch(self):

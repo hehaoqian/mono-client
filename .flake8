@@ -1,5 +1,5 @@
 [flake8]
-max-line-length = 90
+max-line-length = 120
 per-file-ignores =
     # E501: line too long
     tests/test_git_superproject.py: E501
