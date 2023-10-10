@@ -1525,7 +1525,7 @@ class Project(object):
         # If the current branch has tracking configuration.
         # Then we should execute `git pull` first.
         if branch.LocalMerge:
-            self.work_git.pull(self.remote.name, "--quiet", branch.name)
+            self.work_git.pull(self.remote.name, "--quiet")
 
         if head == revid:
             # No changes; don't do anything further.
