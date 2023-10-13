@@ -3,6 +3,7 @@ import sys
 import json
 import http.client
 import urllib.parse
+import ssl
 from http.client import HTTPResponse
 
 VariableKey = str
@@ -14,6 +15,7 @@ class GitlabAPI:
     def __init__(self, domain: str, https: bool) -> None:
         self.domain = domain
         self.https = https
+        self.url = f"https://{domain}" if https else f"http://{domain}"
 
     def Request(self, method, path, retry=1, **kwargs) -> HTTPResponse:
         if self.https:
@@ -28,6 +30,16 @@ class GitlabAPI:
                 response = conn.getresponse()
                 if self._HttpStatusSuccess(response.status) or retry <= 1:
                     return response
+            except (ssl.SSLError, ssl.SSLCertVerificationError):
+                print(f"❌ Failed to connect to '{self.url}'")
+                print(
+                    "Possible reasons are that the ssl certificate has expired or the domain does not exist."
+                )
+                sys.exit(1)
+            except http.client.RemoteDisconnected:
+                print(f"❌ Failed to connect to '{self.url}'")
+                print("Possible reason is that the domain does not exist.")
+                sys.exit(1)
             except Exception:
                 continue
             finally:
