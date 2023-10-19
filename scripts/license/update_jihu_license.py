@@ -97,11 +97,13 @@ class SingleFileLicenseUpdator:
 
 if __name__ == "__main__":
     all_files = Shell.run("git ls-files").split()
-    for file_path in all_files:
+    files_count = len(all_files)
+
+    for index, file_path in enumerate(all_files):
         if file_path in IGNORED_FILES:
             continue
 
-        print(f"🤖️ Updating {file_path}...")
+        print(f"🤖️ Updating ({index + 1}/{files_count}) {file_path}...")
         SingleFileLicenseUpdator(file_path).execute()
 
     print("✅️ Done!")
