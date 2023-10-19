@@ -104,4 +104,4 @@ if __name__ == "__main__":
         print(f"🤖️ Updating {file_path}...")
         SingleFileLicenseUpdator(file_path).execute()
 
-    print("✅️ Done!")
+    print("✅️ Updated line numbers in the license declaration.")
