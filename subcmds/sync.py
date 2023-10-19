@@ -16,8 +16,8 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 227
-#     232 460 466 593 596 1595 1596 1718 1807 1830
-#     1852 1862
+#     232 460 466 593 596 1595 1596 1601 1602 1603
+#     1719 1808 1831 1853 1863
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1598,14 +1598,15 @@ later is required to fix a server side protocol bug.
                     file=sys.stderr,
                 )
 
+        mp = manifest.manifestProject
+        mp.work_git.pull(mp.remote.name, "--quiet")
+
         for m in self.ManifestList(opt):
             if not m.manifestProject.standalone_manifest_url:
                 m.manifestProject.PreSync()
 
         if opt.repo_upgraded:
             _PostRepoUpgrade(manifest, quiet=opt.quiet)
-
-        mp = manifest.manifestProject
 
         if _REPO_ALLOW_SHALLOW is not None:
             if _REPO_ALLOW_SHALLOW == "1":
