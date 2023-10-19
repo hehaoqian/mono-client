@@ -106,4 +106,4 @@ if __name__ == "__main__":
         print(f"🤖️ Updating ({index + 1}/{files_count}) {file_path}...")
         SingleFileLicenseUpdator(file_path).execute()
 
-    print("✅️ Done!")
+    print("✅️ Updated line numbers in the license declaration.")

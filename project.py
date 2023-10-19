@@ -16,18 +16,19 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 26 27 28 29 30 31 32 33 48
-#     70 71 72 73 74 75 76 77 78 79
-#     708 709 710 711 712 713 714 715 716 717
-#     718 719 720 721 722 723 724 725 726 919
-#     1093 1094 1095 1096 1097 1098 1136 1137 1138 1144
-#     1157 1158 1159 1160 1161 1162 1168 1174 1179 1180
+#     25 26 27 28 29 30 31 32 33 34
+#     49 71 72 73 74 75 76 77 78 79
+#     80 709 710 711 712 713 714 715 716 717
+#     718 719 720 721 722 723 724 725 726 727
+#     920 1094 1095 1096 1097 1098 1099 1137 1138 1139
+#     1145 1158 1159 1160 1161 1162 1163 1169 1175 1180
 #     1181 1182 1183 1184 1185 1186 1187 1188 1189 1190
-#     1191 1192 1193 1194 1195 1461 1538 1539 1540 1542
+#     1191 1192 1193 1194 1195 1196 1462 1539 1540 1541
 #     1543 1544 1545 1546 1547 1548 1549 1550 1551 1552
-#     1553 1554 1766 1826 1850 1851 1852 1855 1858 1859
-#     1860 1861 1862 1863 3091 3771 3810 3811 3812 3813
-#     3826 3827 3828 3829 4137 4386 4457 4459
+#     1553 1554 1555 1556 1557 1558 1559 1771 1831 1855
+#     1856 1857 1860 1863 1864 1865 1866 1867 1868 3096
+#     3776 3815 3816 3817 3818 3831 3832 3833 3834 4142
+#     4391 4462 4464
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1543,9 +1544,13 @@ class Project(object):
                 branch.merge = R_HEADS + branch.name
                 branch.Save()
 
-        # If the current branch has tracking configuration.
+        # If the current branch has tracking remote branch.
         # Then we should execute `git pull` first.
-        if branch.LocalMerge:
+        #
+        # At the same time, we also need to determine whether the tracked branch still
+        # exists on remote (it may be automatically deleted after the MR is merged)
+        tracked_branch_exists_on_remote = branch.LocalMerge in all_refs
+        if branch.LocalMerge and tracked_branch_exists_on_remote:
             self.work_git.pull(self.remote.name, "--quiet")
 
         if head == revid:
