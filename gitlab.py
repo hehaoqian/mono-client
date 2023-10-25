@@ -23,27 +23,27 @@ class GitlabAPI:
         else:
             http_conntection = http.client.HTTPConnection
 
-        while retry > 0:
-            try:
+        response = None
+        try:
+            while retry > 0:
                 conn = http_conntection(self.domain)
                 conn.request(method, path, **kwargs)
                 response = conn.getresponse()
                 if self._HttpStatusSuccess(response.status) or retry <= 1:
                     return response
-            except (ssl.SSLError, ssl.SSLCertVerificationError):
-                print(f"❌ Failed to connect to '{self.url}'")
+                retry -= 1
+        except Exception as err:
+            print(f"❌ Failed to connect to '{self.url}'")
+            if issubclass(type(err), ssl.SSLError):
                 print(
                     "Possible reasons are that the ssl certificate has expired or the domain does not exist."
                 )
-                sys.exit(1)
-            except http.client.RemoteDisconnected:
-                print(f"❌ Failed to connect to '{self.url}'")
+            elif isinstance(err, http.client.RemoteDisconnected):
                 print("Possible reason is that the domain does not exist.")
-                sys.exit(1)
-            except Exception:
-                continue
-            finally:
-                retry -= 1
+            else:
+                print(err)
+            exit(1)
+
         return response
 
     def AccessTokenIsValid(self, token: str) -> bool:

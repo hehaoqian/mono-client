@@ -15,9 +15,11 @@
 # This file has been modified by Jihu GitLab.
 # These modified lines (line number) are:
 #
-#     15 16 17 18 19 20 21 22 23 928
-#     929 930 931 932 933 934 935 936 937 938
+#     15 16 17 18 19 20 21 22 23 24
+#     25 930 931 932 933 934 935 936 937 938
 #     939 940 941 942 943 944 945 946 947 948
+#     949 950 951 952 953 954 955 956 957 958
+#     959 960 961 962
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -944,6 +946,18 @@ class DefaultElementTests(ManifestParseTestCase):
         self.assertEqual(
             str(err.exception),
             "gitlab-url must be specified when enable-central-ci-pipeline is true",
+        )
+
+        with self.assertRaises(error.ManifestParseError) as err:
+            invalid_manifest = self.getXmlManifest(
+                '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+                '<default enable-central-ci-pipeline="true" gitlab-url="example.com"/>'
+                "</manifest>"
+            )
+            invalid_manifest.default
+        self.assertEqual(
+            str(err.exception),
+            "gitlab-url must start with http or https",
         )
 
 
