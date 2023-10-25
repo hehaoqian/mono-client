@@ -4,6 +4,7 @@ import json
 from unittest import mock
 from io import StringIO
 import http.client
+import ssl
 
 from tests.test_manifest_xml import ManifestParseTestCase
 from gitlab import GitlabAPI
@@ -52,6 +53,48 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
                     http.client.HTTPSConnection.request.call_count,
                     testcase["expected_call_count"],
                 )
+
+    def test_request_with_exception(self):
+        gitlab_api = GitlabAPI("example.com", True)
+
+        testcases = [
+            {
+                "exception": ssl.SSLError,
+                "expected_output": "❌ Failed to connect to 'https://example.com'\n"
+                "Possible reasons are that the ssl certificate has expired or the domain does not exist.",
+                "expected_exit_code": 1,
+            },
+            {
+                "exception": ssl.SSLEOFError,
+                "expected_output": "❌ Failed to connect to 'https://example.com'\n"
+                "Possible reasons are that the ssl certificate has expired or the domain does not exist.",
+                "expected_exit_code": 1,
+            },
+            {
+                "exception": http.client.RemoteDisconnected,
+                "expected_output": "❌ Failed to connect to 'https://example.com'\n"
+                "Possible reason is that the domain does not exist.",
+                "expected_exit_code": 1,
+            },
+            {
+                "exception": Exception("error message"),
+                "expected_output": "❌ Failed to connect to 'https://example.com'\n"
+                "error message",
+                "expected_exit_code": 1,
+            },
+        ]
+
+        for testcase in testcases:
+            with mock.patch.object(
+                http.client.HTTPSConnection,
+                "request",
+                side_effect=testcase["exception"],
+            ), mock.patch("sys.stdout", new_callable=StringIO) as mock_stdout:
+                with self.assertRaises(SystemExit) as exit_context:
+                    gitlab_api.Request("GET", "path")
+                output = mock_stdout.getvalue().strip()
+                self.assertEqual(output, testcase["expected_output"])
+                self.assertEqual(exit_context.exception.code, 1)
 
     def test_trigger_pipeline_successful(self):
         gitlab_api = GitlabAPI("example.com", True)

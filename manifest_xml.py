@@ -15,9 +15,10 @@
 # This file has been modified by Jihu GitLab.
 # These modified lines (line number) are:
 #
-#     15 16 17 18 19 20 21 22 23 145
-#     146 488 625 626 627 628 629 630 631 632
-#     1714 1715 1716 1717 1718 1719 1720 1721 1722 1723
+#     15 16 17 18 19 20 21 22 23 24
+#     146 147 489 626 627 628 629 630 631 632
+#     633 1715 1716 1717 1718 1719 1720 1721 1722 1723
+#     1724 1725 1726 1727 1728 1729
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1716,10 +1717,15 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
 
-        if d.enable_central_ci_pipeline and not d.gitlab_url:
-            raise ManifestParseError(
-                "gitlab-url must be specified when enable-central-ci-pipeline is true"
-            )
+        if d.enable_central_ci_pipeline:
+            if not d.gitlab_url:
+                raise ManifestParseError(
+                    "gitlab-url must be specified when enable-central-ci-pipeline is true"
+                )
+            elif not d.gitlab_url.startswith("http"):
+                raise ManifestParseError(
+                    "gitlab-url must start with http or https"
+                )
 
         return d
 
