@@ -829,7 +829,6 @@ def gitc_parse_clientdir(gitc_fs_path):
 
 
 class CloneFailure(Exception):
-
     """Indicate the remote clone of repo itself failed."""
 
 
