@@ -46,7 +46,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from typing import NamedTuple, List
+from typing import NamedTuple, List, Optional
 import urllib.parse
 
 from color import Coloring
@@ -1155,8 +1155,8 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        push_options = push_options or []
-        push_options += self._GitlabMergeRequestPushOptions(
+        push_options = self._AdjustOptionFormatOfTopic(push_options)
+        push_options += self._GitlabMRCreationPushOptions(
             target_branch=dest_branch,
             draft=wip,
         )
@@ -1178,14 +1178,38 @@ class Project(object):
             )
 
     @classmethod
-    def _GitlabMergeRequestPushOptions(
+    def _AdjustOptionFormatOfTopic(cls, push_options: Optional[List[str]]) -> List[str]:
+        """Adjust the format of the topic option for GitLab.
+
+        Input: [
+            "topic=topic_name",
+            "others_options",
+        ]
+
+        Returns: [
+            "merge_request.label=topic::topic_name",
+            "others_options",
+        ]
+        """
+        push_options = push_options or []
+        new_push_options = []
+        for option in push_options:
+            if option.startswith("topic="):
+                topic_name = option.split("topic=")[1]
+                new_push_options.append(f"merge_request.label=topic::{topic_name}")
+            else:
+                new_push_options.append(option)
+
+        return new_push_options
+
+    @classmethod
+    def _GitlabMRCreationPushOptions(
         cls,
         target_branch: str,
         draft: bool = False,
     ) -> List[str]:
         options = [
             "merge_request.create",
-            "merge_request.label=monorepo",
             f"merge_request.target={target_branch}",
         ]
 

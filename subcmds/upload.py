@@ -343,7 +343,7 @@ threshold to a different value.
             action="append",
             dest="push_options",
             default=[],
-            help="additional push options to transmit",
+            help="additional push options to transmit (e.g., -o topic=your-topic-name)",
         )
         p.add_option(
             "-D",
@@ -456,7 +456,6 @@ threshold to a different value.
             "notify",
             "private",
             "ready",
-            "push_options",
             "dest_branch",
             "validate_certs",
         )

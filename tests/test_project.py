@@ -91,7 +91,7 @@ class ProjectTests(unittest.TestCase):
         merge_request_target_branch = "main"
 
         self.assertEqual(
-            project.Project._GitlabMergeRequestPushOptions(
+            project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
             ),
             [
@@ -102,7 +102,7 @@ class ProjectTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            project.Project._GitlabMergeRequestPushOptions(
+            project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
                 draft=True,
             ),
@@ -111,6 +111,21 @@ class ProjectTests(unittest.TestCase):
                 "merge_request.label=monorepo",
                 f"merge_request.target={merge_request_target_branch}",
                 "merge_request.draft",
+            ],
+        )
+
+        self.assertEqual(
+            project.Project._AdjustOptionFormatOfTopic([
+                "option1",
+                "option2"
+                "topic=your-topic-name",
+                "option3",
+            ]),
+            [
+                "option1",
+                "option2"
+                "merge_request.label=topic::your-topic-name",
+                "option3",
             ],
         )
 
