@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, List
 import sys
 import json
 import http.client
@@ -66,8 +66,7 @@ class GitlabAPI:
         branch: str,
         variables: Dict[VariableKey, VariableValue],
     ) -> PipelineUrl:
-        encode_project_path = urllib.parse.quote_plus(project_path.strip("/"))
-        path = f"/api/v4/projects/{encode_project_path}/pipeline"
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/pipeline"
         headers = self._GetHeaders(token)
         payload = {
             "ref": branch,
@@ -97,6 +96,24 @@ class GitlabAPI:
             )
         sys.exit(1)
 
+    def GetLabelsOfAMR(self, token: str, project_path: str, source_branch: str, target_branch: str) -> List[str]:
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests"
+        headers = self._GetHeaders(token)
+        params = {
+            "state": "opened",
+            "source_branch": source_branch,
+            "target_branch": target_branch,
+        }
+        response = self.Request(
+            "GET", path, headers=headers, params=params, retry=3
+        )
+        result = response.read().decode("utf-8")
+
+        if not self._HttpStatusSuccess(response.status):
+            return []
+
+        return result[0]["labels"]
+
     def _GetHeaders(
         self, token: str, content_type: str = "application/json"
     ) -> Dict:
@@ -104,3 +121,7 @@ class GitlabAPI:
 
     def _HttpStatusSuccess(self, status: int) -> bool:
         return 200 <= status < 300
+
+    @classmethod
+    def encode_project_path(cls, project_path: str) -> str:
+        return urllib.parse.quote_plus(project_path.strip("/"))

@@ -726,6 +726,12 @@ class Project(object):
             root_group = repo_url.split(":")[1].split("/")[0]
 
         return root_group.strip("/")
+    
+    @property
+    def GitlabPath(self) -> str:
+        root_group = self.RootGroup
+        repo_url = self.remote.url
+        return root_group + "/" + repo_url.split(root_group, 1)[1].strip("/")
 
     @property
     def CurrentBranch(self):

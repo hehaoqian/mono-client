@@ -37,7 +37,7 @@ import functools
 import optparse
 import re
 import sys
-from typing import List, Set
+from typing import List, Set, Optional
 from urllib.parse import urlparse
 
 from command import DEFAULT_LOCAL_JOBS, InteractiveCommand
@@ -140,7 +140,19 @@ class GitlabCentralCiHelper:
             f"{root_group_of_projects}/{self.CI_PROJECT_NAME}"
         )
 
-    def TriggerPipeline(self, feature_branch: str) -> None:
+    def TriggerPipelines(self, branches: List[ReviewableBranch], opt_dest_branch: Optional[str]) -> None:
+        topics: Set[str] = set()
+        for branch in branches:
+            mr_source_branch = branch.name
+            mr_target_branch = opt_dest_branch or branch.project.dest_branch
+            topic = self._GetTopicFromGitLabMR(branch.project.GitlabPath, mr_source_branch, mr_target_branch)
+            if topic:
+                topics.add(topic)
+
+        for topic in topics:
+            self.TriggerPipeline(topic)
+
+    def TriggerPipeline(self, topic_name: str) -> None:
         access_token = self._GetAccessToken()
         if not access_token:
             return
@@ -150,10 +162,10 @@ class GitlabCentralCiHelper:
             project_path=self.ci_project_path,
             branch="main",
             variables={
-                "MONOREPO_FEATURE_BRANCH": feature_branch,
+                "MONOREPO_TOPIC_LABEL": topic_name,
             },
         )
-        print(f"✅ Triggered pipeline: {pipeline_url}")
+        print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")
 
     def _GetAccessToken(self) -> str:
         access_token: str = self.manifest_project.config.GetString(
@@ -182,6 +194,21 @@ class GitlabCentralCiHelper:
         )
         return access_token
 
+    def _GetTopicFromGitLabMR(self, project_path: str, source_branch: str, target_branch: str) -> Optional[str]:
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return
+        
+        labels = self.gitlab_api.GetLabelsOfAMR(
+            token=access_token,
+            project_path=project_path,
+            source_branch=source_branch,
+            target_branch=target_branch,
+        )
+        for label in labels:
+            if label.startswith("topic::"):
+                return label
+        return None
 
 class Upload(InteractiveCommand):
     COMMON = True
@@ -747,9 +774,7 @@ threshold to a different value.
         if self.manifest.default.enable_central_ci_pipeline:
             print("\nTriggering central ci pipeline...")
             gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
-            branch_names: Set[str] = {branch.name for branch in todo}
-            for branch_name in branch_names:
-                gitlab_central_ci_helper.TriggerPipeline(branch_name)
+            gitlab_central_ci_helper.TriggerPipelines(todo, opt.dest_branch)
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:
