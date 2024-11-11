@@ -144,10 +144,9 @@ class GitlabCentralCiHelper:
         topics: Set[str] = set()
         for branch in branches:
             mr_source_branch = branch.name
-            mr_target_branch = opt_dest_branch or branch.project.dest_branch
-            topic = self._GetTopicFromGitLabMR(branch.project.GitlabPath, mr_source_branch, mr_target_branch)
-            if topic:
-                topics.add(topic)
+            topics_of_source_branch = self._GetTopicsFromGitLabMRs(branch.project.GitlabPath, mr_source_branch)
+            if topics_of_source_branch:
+                topics.update(topics_of_source_branch)
 
         for topic in topics:
             self.TriggerPipeline(topic)
@@ -194,21 +193,18 @@ class GitlabCentralCiHelper:
         )
         return access_token
 
-    def _GetTopicFromGitLabMR(self, project_path: str, source_branch: str, target_branch: str) -> Optional[str]:
+    def _GetTopicsFromGitLabMRs(self, project_path: str, source_branch: str) -> List[str]:
         access_token = self._GetAccessToken()
         if not access_token:
             return
-        
-        labels = self.gitlab_api.GetLabelsOfAMR(
+
+        labels = self.gitlab_api.GetLabelsOfMRs(
             token=access_token,
             project_path=project_path,
             source_branch=source_branch,
-            target_branch=target_branch,
         )
-        for label in labels:
-            if label.startswith("topic::"):
-                return label
-        return None
+        return [label for label in labels if label.startswith("topic::")]
+
 
 class Upload(InteractiveCommand):
     COMMON = True
