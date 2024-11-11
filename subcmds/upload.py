@@ -51,7 +51,7 @@ from manifest_xml import XmlManifest
 from gitlab import GitlabAPI
 
 
-_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 15
+_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 30
 PipelineUrl = str
 
 
@@ -150,6 +150,8 @@ class GitlabCentralCiHelper:
 
         for topic in topics:
             self.TriggerPipeline(topic)
+        if not topics:
+            print("No central ci pipeline triggered as no topics found.")
 
     def TriggerPipeline(self, topic_name: str) -> None:
         access_token = self._GetAccessToken()
