@@ -774,7 +774,7 @@ threshold to a different value.
         if self.manifest.default.enable_central_ci_pipeline:
             print("\nTriggering central ci pipeline...")
             gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
-            gitlab_central_ci_helper.TriggerPipelines(todo, opt.dest_branch)
+            gitlab_central_ci_helper.TriggerPipelines(todo)
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:
