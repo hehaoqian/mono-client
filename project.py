@@ -17,18 +17,21 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     49 71 72 73 74 75 76 77 78 79
-#     80 709 710 711 712 713 714 715 716 717
+#     35 36 37 52 74 75 76 77 78 79
+#     80 81 82 83 712 713 714 715 716 717
 #     718 719 720 721 722 723 724 725 726 727
-#     920 1094 1095 1096 1097 1098 1099 1137 1138 1139
-#     1145 1158 1159 1160 1161 1162 1163 1169 1175 1180
-#     1181 1182 1183 1184 1185 1186 1187 1188 1189 1190
-#     1191 1192 1193 1194 1195 1196 1462 1539 1540 1541
-#     1543 1544 1545 1546 1547 1548 1549 1550 1551 1552
-#     1553 1554 1555 1556 1557 1558 1559 1771 1831 1855
-#     1856 1857 1860 1863 1864 1865 1866 1867 1868 3096
-#     3776 3815 3816 3817 3818 3831 3832 3833 3834 4142
-#     4391 4462 4464
+#     728 729 730 731 732 733 734 735 736 929
+#     1103 1104 1105 1106 1107 1108 1146 1147 1148 1154
+#     1167 1168 1169 1170 1171 1172 1178 1184 1189 1190
+#     1191 1192 1193 1194 1195 1196 1197 1198 1199 1200
+#     1201 1202 1203 1204 1205 1206 1207 1208 1209 1210
+#     1211 1212 1213 1214 1215 1216 1217 1218 1219 1220
+#     1221 1222 1223 1224 1225 1226 1227 1228 1229 1495
+#     1572 1573 1574 1576 1577 1578 1579 1580 1581 1582
+#     1583 1584 1585 1586 1587 1588 1589 1590 1591 1592
+#     1804 1864 1888 1889 1890 1893 1896 1897 1898 1899
+#     1900 1901 3129 3809 3848 3849 3850 3851 3864 3865
+#     3866 3867 4175 4424 4495 4497
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -46,7 +49,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from typing import NamedTuple, List
+from typing import NamedTuple, List, Optional
 import urllib.parse
 
 from color import Coloring
@@ -724,6 +727,12 @@ class Project(object):
             root_group = repo_url.split(":")[1].split("/")[0]
 
         return root_group.strip("/")
+    
+    @property
+    def GitlabPath(self) -> str:
+        root_group = self.RootGroup
+        repo_url = self.remote.url
+        return root_group + "/" + repo_url.split(root_group, 1)[1].strip("/")
 
     @property
     def CurrentBranch(self):
@@ -1155,8 +1164,8 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        push_options = push_options or []
-        push_options += self._GitlabMergeRequestPushOptions(
+        push_options = self._AdjustOptionFormatOfTopic(push_options)
+        push_options += self._GitlabMRCreationPushOptions(
             target_branch=dest_branch,
             draft=wip,
         )
@@ -1178,14 +1187,38 @@ class Project(object):
             )
 
     @classmethod
-    def _GitlabMergeRequestPushOptions(
+    def _AdjustOptionFormatOfTopic(cls, push_options: Optional[List[str]]) -> List[str]:
+        """Adjust the format of the topic option for GitLab.
+
+        Input: [
+            "topic=topic_name",
+            "others_options",
+        ]
+
+        Returns: [
+            "merge_request.label=topic::topic_name",
+            "others_options",
+        ]
+        """
+        push_options = push_options or []
+        new_push_options = []
+        for option in push_options:
+            if option.startswith("topic="):
+                topic_name = option.split("topic=")[1]
+                new_push_options.append(f"merge_request.label=topic::{topic_name}")
+            else:
+                new_push_options.append(option)
+
+        return new_push_options
+
+    @classmethod
+    def _GitlabMRCreationPushOptions(
         cls,
         target_branch: str,
         draft: bool = False,
     ) -> List[str]:
         options = [
             "merge_request.create",
-            "merge_request.label=monorepo",
             f"merge_request.target={target_branch}",
         ]
 

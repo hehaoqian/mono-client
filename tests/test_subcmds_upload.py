@@ -29,12 +29,12 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
         ), mock.patch.object(
             helper.gitlab_api, "TriggerPipeline"
         ) as mock_trigger_pipeline:
-            helper.TriggerPipeline("feature1")
+            helper.TriggerPipeline("topic::feature1")
             mock_trigger_pipeline.assert_called_once_with(
                 token="a-token",
                 project_path="test-mono/monorepo-ci-project",
                 branch="main",
-                variables={"MONOREPO_FEATURE_BRANCH": "feature1"},
+                variables={"MONOREPO_TOPIC_LABEL": "topic::feature1"},
             )
 
     def test_get_access_token(self):

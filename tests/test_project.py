@@ -16,18 +16,19 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 26 27 28 29 30 31 32 33 42
-#     43 51 89 90 91 92 93 94 95 96
+#     25 26 27 28 29 30 31 32 33 34
+#     43 44 52 90 91 92 93 94 95 96
 #     97 98 99 100 101 102 103 104 105 106
 #     107 108 109 110 111 112 113 114 115 116
-#     117 214 215 216 217 218 219 220 221 222
-#     223 224 225 226 227 228 229 230 231 232
-#     233 234 235 236 237 238 239 240 241 603
-#     604 605 606 607 608 609 610 611 612 613
-#     614 615 616 617 618 619 620 621 622 623
+#     117 118 119 120 121 122 123 124 125 126
+#     127 128 129 130 131 228 229 230 231 232
+#     233 234 235 236 237 238 239 240 241 242
+#     243 244 245 246 247 248 249 250 251 252
+#     253 254 255 617 618 619 620 621 622 623
 #     624 625 626 627 628 629 630 631 632 633
 #     634 635 636 637 638 639 640 641 642 643
-#     644 645 646 647 648
+#     644 645 646 647 648 649 650 651 652 653
+#     654 655 656 657 658 659 660 661 662
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -91,26 +92,39 @@ class ProjectTests(unittest.TestCase):
         merge_request_target_branch = "main"
 
         self.assertEqual(
-            project.Project._GitlabMergeRequestPushOptions(
+            project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
             ),
             [
                 "merge_request.create",
-                "merge_request.label=monorepo",
                 f"merge_request.target={merge_request_target_branch}",
             ],
         )
 
         self.assertEqual(
-            project.Project._GitlabMergeRequestPushOptions(
+            project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
                 draft=True,
             ),
             [
                 "merge_request.create",
-                "merge_request.label=monorepo",
                 f"merge_request.target={merge_request_target_branch}",
                 "merge_request.draft",
+            ],
+        )
+
+        self.assertEqual(
+            project.Project._AdjustOptionFormatOfTopic([
+                "option1",
+                "option2",
+                "topic=your-topic-name",
+                "option3",
+            ]),
+            [
+                "option1",
+                "option2",
+                "merge_request.label=topic::your-topic-name",
+                "option3",
             ],
         )
 

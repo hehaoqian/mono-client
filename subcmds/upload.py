@@ -17,18 +17,20 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     40 41 49 50 51 54 55 123 124 125
+#     35 36 42 43 51 52 53 56 57 125
 #     126 127 128 129 130 131 132 133 134 135
 #     136 137 138 139 140 141 142 143 144 145
 #     146 147 148 149 150 151 152 153 154 155
 #     156 157 158 159 160 161 162 163 164 165
 #     166 167 168 169 170 171 172 173 174 175
 #     176 177 178 179 180 181 182 183 184 185
-#     193 194 195 196 197 211 212 228 326 330
-#     432 448 449 450 451 452 453 454 455 456
-#     457 458 459 460 461 462 463 575 576 577
-#     701 736 748 749 750 751 752 753 754 797
-#     821 825
+#     186 187 188 189 190 191 192 193 194 195
+#     196 197 198 199 200 201 202 203 204 205
+#     206 207 208 209 210 211 212 220 221 222
+#     223 224 238 239 255 353 357 373 459 475
+#     476 477 478 479 480 481 482 483 484 485
+#     486 487 488 489 601 602 603 727 762 774
+#     775 776 777 778 821 845 849
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -37,7 +39,7 @@ import functools
 import optparse
 import re
 import sys
-from typing import List, Set
+from typing import List, Set, Optional
 from urllib.parse import urlparse
 
 from command import DEFAULT_LOCAL_JOBS, InteractiveCommand
@@ -51,7 +53,7 @@ from manifest_xml import XmlManifest
 from gitlab import GitlabAPI
 
 
-_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 15
+_DEFAULT_UNUSUAL_COMMIT_THRESHOLD = 30
 PipelineUrl = str
 
 
@@ -140,7 +142,20 @@ class GitlabCentralCiHelper:
             f"{root_group_of_projects}/{self.CI_PROJECT_NAME}"
         )
 
-    def TriggerPipeline(self, feature_branch: str) -> None:
+    def TriggerPipelines(self, branches: List[ReviewableBranch]) -> None:
+        topics: Set[str] = set()
+        for branch in branches:
+            mr_source_branch = branch.name
+            topics_of_source_branch = self._GetTopicsFromGitLabMRs(branch.project.GitlabPath, mr_source_branch)
+            if topics_of_source_branch:
+                topics.update(topics_of_source_branch)
+
+        for topic in topics:
+            self.TriggerPipeline(topic)
+        if not topics:
+            print("No central ci pipeline triggered as no topics found.")
+
+    def TriggerPipeline(self, topic_name: str) -> None:
         access_token = self._GetAccessToken()
         if not access_token:
             return
@@ -150,10 +165,10 @@ class GitlabCentralCiHelper:
             project_path=self.ci_project_path,
             branch="main",
             variables={
-                "MONOREPO_FEATURE_BRANCH": feature_branch,
+                "MONOREPO_TOPIC_LABEL": topic_name,
             },
         )
-        print(f"✅ Triggered pipeline: {pipeline_url}")
+        print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")
 
     def _GetAccessToken(self) -> str:
         access_token: str = self.manifest_project.config.GetString(
@@ -181,6 +196,18 @@ class GitlabCentralCiHelper:
             self.access_token_config_key, access_token or None
         )
         return access_token
+
+    def _GetTopicsFromGitLabMRs(self, project_path: str, source_branch: str) -> List[str]:
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return
+
+        labels = self.gitlab_api.GetLabelsOfMRs(
+            token=access_token,
+            project_path=project_path,
+            source_branch=source_branch,
+        )
+        return [label for label in labels if label.startswith("topic::")]
 
 
 class Upload(InteractiveCommand):
@@ -343,7 +370,7 @@ threshold to a different value.
             action="append",
             dest="push_options",
             default=[],
-            help="additional push options to transmit",
+            help="additional push options to transmit (e.g., -o topic=your-topic-name)",
         )
         p.add_option(
             "-D",
@@ -456,7 +483,6 @@ threshold to a different value.
             "notify",
             "private",
             "ready",
-            "push_options",
             "dest_branch",
             "validate_certs",
         )
@@ -748,9 +774,7 @@ threshold to a different value.
         if self.manifest.default.enable_central_ci_pipeline:
             print("\nTriggering central ci pipeline...")
             gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
-            branch_names: Set[str] = {branch.name for branch in todo}
-            for branch_name in branch_names:
-                gitlab_central_ci_helper.TriggerPipeline(branch_name)
+            gitlab_central_ci_helper.TriggerPipelines(todo)
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:
