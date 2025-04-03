@@ -27,3 +27,15 @@ unittest-py3.9:
 unittest-py3.10:
   extends: ".unittest-base"
   image: $PYTHON_3_10_IMAGE
+
+unittest-py3.11:
+  extends: ".unittest-base"
+  image: $PYTHON_3_11_IMAGE
+
+unittest-py3.12:
+  extends: ".unittest-base"
+  image: $PYTHON_3_12_IMAGE
+
+unittest-py3.13:
+  extends: ".unittest-base"
+  image: $PYTHON_3_13_IMAGE

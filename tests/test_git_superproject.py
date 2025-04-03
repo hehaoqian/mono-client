@@ -16,10 +16,10 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 502 503 504 505 506 507 508 509 510
-#     511 512 513 514 515 516 517 518 522 523
-#     524 525 526 527 528 529 530 531 532 533
-#     534 535 536 537 538 539 540
+#     25 121 122 123 504 505 506 507 508 509
+#     510 511 512 513 514 515 516 517 518 519
+#     520 524 525 526 527 528 529 530 531 532
+#     533 534 535 536 537 538 539 540 541 542
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -118,7 +118,9 @@ class SuperprojectTestCase(unittest.TestCase):
             self.assertRegex(log_entry["sid"], self.FULL_SID_REGEX)
         else:
             self.assertRegex(log_entry["sid"], self.SELF_SID_REGEX)
-        self.assertRegex(log_entry["time"], r"^\d+-\d+-\d+T\d+:\d+:\d+\.\d+Z$")
+        self.assertRegex(
+            log_entry["time"], r"^\d+-\d+-\d+T\d+:\d+:\d+\.\d+\+00:00$"
+        )
 
     def readLog(self, log_path):
         """Helper function to read log data into a list."""
