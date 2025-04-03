@@ -15,8 +15,8 @@
 # This file has been modified by Jihu GitLab.
 # These modified lines (line number) are:
 #
-#     15 16 17 18 19 20 21 22 240 339
-#     352 359 378
+#     15 16 17 18 19 20 21 22 76 126
+#     147 240 339 352 359 378
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -73,7 +73,7 @@ class EventLog(object):
         if env is None:
             env = os.environ
 
-        self.start = datetime.datetime.utcnow()
+        self.start = datetime.datetime.now(datetime.timezone.utc)
 
         # Save both our sid component and the complete sid.
         # We use our sid component (self._sid) as the unique filename prefix and
@@ -123,7 +123,7 @@ class EventLog(object):
             "event": event_name,
             "sid": self._full_sid,
             "thread": threading.current_thread().name,
-            "time": datetime.datetime.utcnow().isoformat() + "Z",
+            "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
 
     def StartEvent(self):
@@ -144,7 +144,7 @@ class EventLog(object):
         if result is None:
             result = 0
         exit_event["code"] = result
-        time_delta = datetime.datetime.utcnow() - self.start
+        time_delta = datetime.datetime.now(datetime.timezone.utc) - self.start
         exit_event["t_abs"] = time_delta.total_seconds()
         self._log.append(exit_event)
 

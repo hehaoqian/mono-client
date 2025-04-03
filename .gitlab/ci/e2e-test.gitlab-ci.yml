@@ -41,3 +41,15 @@ e2e-test-py3.9:
 e2e-test-py3.10:
   extends: ".e2e-test-base"
   image: $PYTHON_3_10_IMAGE
+
+e2e-test-py3.11:
+  extends: ".e2e-test-base"
+  image: $PYTHON_3_11_IMAGE
+
+e2e-test-py3.12:
+  extends: ".e2e-test-base"
+  image: $PYTHON_3_12_IMAGE
+
+e2e-test-py3.13:
+  extends: ".e2e-test-base"
+  image: $PYTHON_3_13_IMAGE

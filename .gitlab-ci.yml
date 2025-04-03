@@ -11,6 +11,9 @@ variables:
   PYTHON_3_8_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.8"
   PYTHON_3_9_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.9"
   PYTHON_3_10_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.10"
+  PYTHON_3_11_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.11"
+  PYTHON_3_12_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.12"
+  PYTHON_3_13_IMAGE: "registry.jihulab.com/gitlab-cn/mono-client/python3.13"
 
 include:
   - local: .gitlab/ci/lint.gitlab-ci.yml
