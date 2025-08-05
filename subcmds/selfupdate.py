@@ -16,7 +16,7 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 33 38
-#     41 46 52 70
+#     43 49 67
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 

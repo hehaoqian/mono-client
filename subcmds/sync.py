@@ -16,8 +16,8 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 227
-#     232 460 466 593 596 1595 1596 1601 1602 1603
-#     1719 1808 1831 1853 1863
+#     232 460 466 593 596 1589 1590 1595 1596 1597
+#     1713 1802 1825 1847 1857
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
