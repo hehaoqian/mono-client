@@ -16,8 +16,8 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 227
-#     232 460 466 593 596 1595 1596 1601 1602 1603
-#     1719 1808 1831 1853 1863
+#     232 460 466 593 596 1589 1590 1595 1596 1597
+#     1713 1802 1825 1847 1857
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -838,12 +838,7 @@ later is required to fix a server side protocol bug.
         Returns:
             List of all projects that should be checked out.
         """
-        rp = manifest.repoProject
-
         to_fetch = []
-        now = time.time()
-        if _ONE_DAY_S <= (now - rp.LastFetch):
-            to_fetch.append(rp)
         to_fetch.extend(all_projects)
         to_fetch.sort(key=self._fetch_times.Get, reverse=True)
 
@@ -853,7 +848,6 @@ later is required to fix a server side protocol bug.
         if not success:
             err_event.set()
 
-        _PostRepoFetch(rp, opt.repo_verify)
         if opt.network_only:
             # Bail out now; the rest touches the working tree.
             if err_event.is_set():
