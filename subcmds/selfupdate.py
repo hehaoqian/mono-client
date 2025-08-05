@@ -37,9 +37,6 @@ class Selfupdate(Command, MirrorSafeCommand):
     helpDescription = """
 The '%prog' command upgrades mono to the latest version, if a
 newer version is available.
-
-Normally this is done automatically by 'mono sync' and does not
-need to be performed by an end-user.
 """
 
     def _Options(self, p):
