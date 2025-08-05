@@ -28,6 +28,10 @@ ls_output=$(ls local-test-mono)
 assert_contain "$ls_output" 'repo1'
 assert_contain "$ls_output" 'repo2'
 
+# mono status
+mono_status_output=$(mono status)
+assert_contain "$mono_status_output" 'nothing to commit'
+
 # mono start
 TEST_BRANCH=testing-e2e-test
 mono start $TEST_BRANCH --all
