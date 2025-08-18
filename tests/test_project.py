@@ -17,18 +17,22 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     43 44 52 90 91 92 93 94 95 96
+#     35 36 37 38 47 48 56 94 95 96
 #     97 98 99 100 101 102 103 104 105 106
 #     107 108 109 110 111 112 113 114 115 116
 #     117 118 119 120 121 122 123 124 125 126
-#     127 128 129 130 131 228 229 230 231 232
+#     127 128 129 130 131 132 133 134 135 232
 #     233 234 235 236 237 238 239 240 241 242
 #     243 244 245 246 247 248 249 250 251 252
-#     253 254 255 617 618 619 620 621 622 623
+#     253 254 255 256 257 258 259 621 622 623
 #     624 625 626 627 628 629 630 631 632 633
 #     634 635 636 637 638 639 640 641 642 643
 #     644 645 646 647 648 649 650 651 652 653
-#     654 655 656 657 658 659 660 661 662
+#     654 655 656 657 658 659 660 661 662 663
+#     664 665 666 667 668 669 670 671 672 673
+#     674 675 676 677 678 679 680 681 682 683
+#     684 685 686 687 688 689 690 691 692 693
+#     694 695
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -653,6 +657,12 @@ class ProjectTest(ManifestPropertiesFetchedCorrectly):
             "https://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup",
             "ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git": "rootgroup",
             "git@jihulab.com:rootgroup/subgroup/repo1.git": "rootgroup",
+            "http://jihulab.com/jihulab/subgroup/repo1.git": "jihulab",
+            "https://jihulab.com/jihulab/subgroup/repo1.git": "jihulab",
+            "git@jihulab.com:jihulab/subgroup/repo1.git": "jihulab",
+            "http://aaaaaa.cam/a/subgroup/repo1.git": "a",
+            "https://aaaaaa.cam/a/subgroup/repo1.git": "a",
+            "git@aaaaaa.cam:a/subgroup/repo1.git": "a",
         }
         with TempGitTree() as tempdir:
             project = self.setUpManifest(tempdir)
@@ -660,3 +670,26 @@ class ProjectTest(ManifestPropertiesFetchedCorrectly):
             for url, root_group in testcases.items():
                 project.remote.url = url
                 self.assertEqual(project.RootGroup, root_group)
+    
+    def test_project_path(self):
+        testcases = {
+            "http://jihulab.com/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "https://jihulab.com/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "ssh://jihulab.com:29418/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "http://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "https://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "git@jihulab.com:rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "http://jihulab.com/jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "https://jihulab.com/jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "git@jihulab.com:jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "http://aaaaaa.cam/a/subgaroup/repao1": "a/subgaroup/repao1",
+            "https://aaaaaa.cam/a/subgaroup/repao1": "a/subgaroup/repao1",
+            "git@aaaaaa.cam:a/subgroup/repo1": "a/subgroup/repo1",
+        }
+        with TempGitTree() as tempdir:
+            project = self.setUpManifest(tempdir)
+
+            for url, gitlab_path in testcases.items():
+                project.remote.url = url
+                self.assertEqual(project.GitlabPath, gitlab_path)
