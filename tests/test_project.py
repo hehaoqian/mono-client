@@ -653,6 +653,12 @@ class ProjectTest(ManifestPropertiesFetchedCorrectly):
             "https://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup",
             "ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git": "rootgroup",
             "git@jihulab.com:rootgroup/subgroup/repo1.git": "rootgroup",
+            "http://jihulab.com/jihulab/subgroup/repo1.git": "jihulab",
+            "https://jihulab.com/jihulab/subgroup/repo1.git": "jihulab",
+            "git@jihulab.com:jihulab/subgroup/repo1.git": "jihulab",
+            "http://aaaaaa.cam/a/subgroup/repo1.git": "a",
+            "https://aaaaaa.cam/a/subgroup/repo1.git": "a",
+            "git@aaaaaa.cam:a/subgroup/repo1.git": "a",
         }
         with TempGitTree() as tempdir:
             project = self.setUpManifest(tempdir)
@@ -660,3 +666,26 @@ class ProjectTest(ManifestPropertiesFetchedCorrectly):
             for url, root_group in testcases.items():
                 project.remote.url = url
                 self.assertEqual(project.RootGroup, root_group)
+    
+    def test_project_path(self):
+        testcases = {
+            "http://jihulab.com/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "https://jihulab.com/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "ssh://jihulab.com:29418/rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "http://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "https://jihulab.com/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git": "rootgroup/subgroup/repo1",
+            "git@jihulab.com:rootgroup/subgroup/repo1": "rootgroup/subgroup/repo1",
+            "http://jihulab.com/jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "https://jihulab.com/jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "git@jihulab.com:jihulab/subgroup/repo1": "jihulab/subgroup/repo1",
+            "http://aaaaaa.cam/a/subgaroup/repao1": "a/subgaroup/repao1",
+            "https://aaaaaa.cam/a/subgaroup/repao1": "a/subgaroup/repao1",
+            "git@aaaaaa.cam:a/subgroup/repo1": "a/subgroup/repo1",
+        }
+        with TempGitTree() as tempdir:
+            project = self.setUpManifest(tempdir)
+
+            for url, gitlab_path in testcases.items():
+                project.remote.url = url
+                self.assertEqual(project.GitlabPath, gitlab_path)

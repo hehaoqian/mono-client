@@ -719,20 +719,31 @@ class Project(object):
             ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git -> rootgroup
             git@jihulab.com:rootgroup/subgroup/repo1.git         -> rootgroup
         """
-        repo_url = self.remote.url
-        url_has_protocol = "://" in repo_url
-        if url_has_protocol:
-            root_group = repo_url.split("://")[1].split("/")[1]
-        else:
-            root_group = repo_url.split(":")[1].split("/")[0]
-
-        return root_group.strip("/")
+        return self.GitlabPath.split("/")[0]
     
     @property
     def GitlabPath(self) -> str:
-        root_group = self.RootGroup
+        """
+        Obtain the project path of the project's remote URL.
+
+        Eg:
+            http://jihulab.com/rootgroup/subgroup/repo1.git      -> rootgroup/subgroup/repo1
+            ssh://jihulab.com:29418/rootgroup/subgroup/repo1.git -> rootgroup/subgroup/repo1
+            git@jihulab.com:rootgroup/subgroup/repo1.git         -> rootgroup/subgroup/repo1
+        """
         repo_url = self.remote.url
-        return root_group + "/" + repo_url.split(root_group, 1)[1].strip("/")
+        url_has_protocol = "://" in repo_url
+        if url_has_protocol:
+            url_without_protocol = repo_url.split("://")[1]
+            repo_path = url_without_protocol.split("/", 1)[1]
+        else:
+            repo_path = repo_url.split(":", 1)[1]
+        
+        # Remove the .git suffix
+        if repo_path.endswith(".git"):
+            repo_path = repo_path[:-4]
+
+        return repo_path
 
     @property
     def CurrentBranch(self):
