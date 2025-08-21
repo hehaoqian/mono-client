@@ -17,22 +17,23 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     35 36 37 38 53 75 76 77 78 79
-#     80 81 82 83 84 713 714 715 716 717
+#     35 36 37 38 39 54 66 77 78 79
+#     80 81 82 83 84 85 86 715 716 717
 #     718 719 720 721 722 723 724 725 726 727
 #     728 729 730 731 732 733 734 735 736 737
 #     738 739 740 741 742 743 744 745 746 747
-#     748 941 1115 1116 1117 1118 1119 1120 1158 1159
-#     1160 1166 1179 1180 1181 1182 1183 1184 1190 1196
-#     1201 1202 1203 1204 1205 1206 1207 1208 1209 1210
-#     1211 1212 1213 1214 1215 1216 1217 1218 1219 1220
-#     1221 1222 1223 1224 1225 1226 1227 1228 1229 1230
-#     1231 1232 1233 1234 1235 1236 1237 1238 1239 1240
-#     1241 1507 1584 1585 1586 1588 1589 1590 1591 1592
-#     1593 1594 1595 1596 1597 1598 1599 1600 1601 1602
-#     1603 1604 1816 1876 1900 1901 1902 1905 1908 1909
-#     1910 1911 1912 1913 3141 3821 3860 3861 3862 3863
-#     3876 3877 3878 3879 4187 4436 4507 4509
+#     748 749 750 829 830 831 832 833 834 948
+#     1122 1123 1124 1125 1126 1127 1162 1163 1164 1170
+#     1183 1184 1185 1186 1187 1188 1194 1200 1205 1206
+#     1207 1208 1209 1210 1211 1212 1213 1214 1215 1216
+#     1217 1218 1219 1220 1221 1222 1223 1224 1225 1226
+#     1227 1228 1229 1230 1231 1232 1233 1234 1235 1236
+#     1237 1238 1239 1240 1241 1242 1243 1244 1245 1511
+#     1588 1589 1590 1592 1593 1594 1595 1596 1597 1598
+#     1599 1600 1601 1602 1603 1604 1605 1606 1607 1608
+#     1820 1880 1904 1905 1906 1909 1912 1913 1914 1915
+#     1916 1917 3145 3825 3864 3865 3866 3867 3880 3881
+#     3882 3883 4191 4440 4511 4513
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -62,6 +63,7 @@ from git_config import (
     GetSchemeFromUrl,
     GetUrlCookieFile,
     ID_RE,
+    Branch,
 )
 import git_superproject
 from git_trace2_event_log import EventLog
@@ -824,7 +826,12 @@ class Project(object):
 
     def GetBranch(self, name):
         """Get the configuration for a single branch."""
-        return self.config.GetBranch(name)
+        branch: Branch = self.config.GetBranch(name)
+
+        if not branch.remote:
+            branch.remote = self.GetRemote()
+
+        return branch
 
     def GetBranches(self):
         """Get all existing local branches."""
@@ -1152,10 +1159,7 @@ class Project(object):
                     "CodeReview+1 or Verified-1"
                 )
 
-        if dest_branch is None:
-            dest_branch = self.dest_branch
-        if dest_branch is None:
-            dest_branch = branch.merge or self.revisionExpr
+        dest_branch = dest_branch or self.dest_branch or self.revisionExpr
         if dest_branch.startswith(R_HEADS):
             dest_branch = dest_branch[len(R_HEADS) :]
 
