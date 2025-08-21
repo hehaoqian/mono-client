@@ -1158,10 +1158,7 @@ class Project(object):
                     "CodeReview+1 or Verified-1"
                 )
 
-        if dest_branch is None:
-            dest_branch = self.dest_branch
-        if dest_branch is None:
-            dest_branch = branch.merge or self.revisionExpr
+        dest_branch = dest_branch or self.dest_branch or self.revisionExpr
         if dest_branch.startswith(R_HEADS):
             dest_branch = dest_branch[len(R_HEADS) :]
 
