@@ -21,3 +21,13 @@ if [[ $(git status -s) ]]; then
 else
   echo "✅ Nice!"
 fi
+
+python scripts/license/deprecated_update_jihu_license.py
+git diff
+
+if [[ $(git status -s) ]]; then
+  echo "❌ 新旧 license 脚本的运行结果不一致，请联系 @luzhiyuan.deer"
+  exit 1
+else
+  echo "✅ Nice!"
+fi
