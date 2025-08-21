@@ -62,6 +62,7 @@ from git_config import (
     GetSchemeFromUrl,
     GetUrlCookieFile,
     ID_RE,
+    Branch,
 )
 import git_superproject
 from git_trace2_event_log import EventLog
@@ -824,7 +825,12 @@ class Project(object):
 
     def GetBranch(self, name):
         """Get the configuration for a single branch."""
-        return self.config.GetBranch(name)
+        branch: Branch = self.config.GetBranch(name)
+
+        if not branch.remote:
+            branch.remote = self.GetRemote()
+
+        return branch
 
     def GetBranches(self):
         """Get all existing local branches."""
