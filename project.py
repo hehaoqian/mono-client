@@ -1184,6 +1184,7 @@ class Project(object):
         push_options += self._GitlabMRCreationPushOptions(
             target_branch=dest_branch,
             draft=wip,
+            auto_create_mr=self.manifest.default.mono_upload_create_mr_for_business_projects,
         )
         for push_option in push_options:
             cmd.append("-o")
@@ -1232,14 +1233,16 @@ class Project(object):
         cls,
         target_branch: str,
         draft: bool = False,
+        auto_create_mr: bool = True,
     ) -> List[str]:
-        options = [
-            "merge_request.create",
-            f"merge_request.target={target_branch}",
-        ]
-
-        if draft:
-            options.append("merge_request.draft")
+        options = []
+        
+        if auto_create_mr:
+            options.append("merge_request.create")
+            options.append(f"merge_request.target={target_branch}")
+            
+            if draft:
+                options.append("merge_request.draft")
 
         return options
 

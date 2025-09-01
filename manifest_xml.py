@@ -145,6 +145,8 @@ class _Default(object):
     sync_tags = True
     gitlab_url = None
     enable_central_ci_pipeline = None
+    mono_upload_create_mr_for_projects = True
+    mono_upload_create_mr_for_business_projects = True
 
     def __eq__(self, other):
         if not isinstance(other, _Default):
@@ -1716,6 +1718,12 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             node, "enable-central-ci-pipeline", False
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
+        d.mono_upload_create_mr_for_projects = XmlBool(
+            node, "mono-upload-create-mr-for-projects", True
+        )
+        d.mono_upload_create_mr_for_business_projects = XmlBool(
+            node, "mono-upload-create-mr-for-business-projects", True
+        )
 
         if d.enable_central_ci_pipeline:
             if not d.gitlab_url:

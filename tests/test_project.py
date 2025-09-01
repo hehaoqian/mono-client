@@ -117,6 +117,27 @@ class ProjectTests(unittest.TestCase):
             ],
         )
 
+        # Test with auto_mr=False (no MR creation)
+        self.assertEqual(
+            project.Project._GitlabMRCreationPushOptions(
+                target_branch=merge_request_target_branch,
+                auto_create_mr=False,
+            ),
+            [],
+        )
+
+        # Test with auto_mr=True (enable MR creation)
+        self.assertEqual(
+            project.Project._GitlabMRCreationPushOptions(
+                target_branch=merge_request_target_branch,
+                auto_create_mr=True,
+            ),
+            [
+                "merge_request.create",
+                f"merge_request.target={merge_request_target_branch}",
+            ],
+        )
+
         self.assertEqual(
             project.Project._AdjustOptionFormatOfTopic([
                 "option1",
