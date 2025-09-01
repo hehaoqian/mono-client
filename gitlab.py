@@ -17,7 +17,7 @@ class GitlabAPI:
         self.https = https
         self.url = f"https://{domain}" if https else f"http://{domain}"
 
-    def Request(self, method, path, retry=1, **kwargs) -> HTTPResponse:
+    def Request(self, method, path, retry=1, token=None, **kwargs) -> HTTPResponse:
         if self.https:
             http_conntection = http.client.HTTPSConnection
         else:
@@ -26,6 +26,11 @@ class GitlabAPI:
         params = kwargs.pop("params", None)
         if params:
             path += "?" + urllib.parse.urlencode(params)
+
+        if token:
+            headers = kwargs.get("headers", {})
+            headers["PRIVATE-TOKEN"] = token
+            kwargs["headers"] = headers
 
         response = None
         try:
@@ -52,8 +57,7 @@ class GitlabAPI:
 
     def AccessTokenIsValid(self, token: str) -> bool:
         path = "/api/v4/personal_access_tokens/self"
-        headers = self._GetHeaders(token)
-        response = self.Request("GET", path, headers=headers)
+        response = self.Request("GET", path, token=token)
 
         if not self._HttpStatusSuccess(response.status):
             return False
@@ -71,7 +75,6 @@ class GitlabAPI:
         variables: Dict[VariableKey, VariableValue],
     ) -> PipelineUrl:
         path = f"/api/v4/projects/{self.encode_project_path(project_path)}/pipeline"
-        headers = self._GetHeaders(token)
         payload = {
             "ref": branch,
             "variables": [
@@ -84,7 +87,7 @@ class GitlabAPI:
         }
 
         response = self.Request(
-            "POST", path, headers=headers, body=json.dumps(payload), retry=3
+            "POST", path, token=token, headers={"Content-Type": "application/json"}, body=json.dumps(payload), retry=3
         )
         result = response.read().decode("utf-8")
 
@@ -102,13 +105,12 @@ class GitlabAPI:
 
     def GetLabelsOfMRs(self, token: str, project_path: str, source_branch: str) -> List[str]:
         path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests"
-        headers = self._GetHeaders(token)
         params = {
             "state": "opened",
             "source_branch": source_branch,
         }
         response = self.Request(
-            "GET", path, headers=headers, params=params, retry=3
+            "GET", path, token=token, params=params, retry=3
         )
         if not self._HttpStatusSuccess(response.status):
             return []
@@ -119,13 +121,64 @@ class GitlabAPI:
             labels.extend(mr_result["labels"])
         return labels
 
-    def _GetHeaders(
-        self, token: str, content_type: str = "application/json"
-    ) -> Dict:
-        return {"PRIVATE-TOKEN": token, "Content-Type": content_type}
+
 
     def _HttpStatusSuccess(self, status: int) -> bool:
         return 200 <= status < 300
+
+    def CreateBranch(self, token: str, project_path: str, branch_name: str, ref: str = "main") -> bool:
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/repository/branches"
+        
+        # Use form data as shown in the curl example
+        form_data = f"branch={urllib.parse.quote(branch_name)}&ref={urllib.parse.quote(ref)}"
+        
+        response = self.Request(
+            "POST", path, token=token, headers={"Content-Type": "application/x-www-form-urlencoded"}, body=form_data, retry=3
+        )
+        
+        if self._HttpStatusSuccess(response.status):
+            return True
+        
+        result = response.read().decode("utf-8")
+        print(f"❌ Failed to create branch '{branch_name}' in project '{project_path}'.")
+        print(result)
+        return False
+
+    def CreateMR(
+        self,
+        token: str,
+        project_path: str,
+        source_branch: str,
+        target_branch: str = "main",
+        title: str = "",
+        remove_source_branch: bool = True,
+    ) -> str:
+        """
+        Returns:
+            MR web URL if created successfully, empty string otherwise
+        """
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests"
+        
+        # Use form data as shown in the curl example
+        form_data = (
+            f"source_branch={urllib.parse.quote(source_branch)}&"
+            f"target_branch={urllib.parse.quote(target_branch)}&"
+            f"title={urllib.parse.quote(title)}&"
+            f"remove_source_branch={str(remove_source_branch).lower()}"
+        )
+        
+        response = self.Request(
+            "POST", path, token=token, headers={"Content-Type": "application/x-www-form-urlencoded"}, body=form_data, retry=3
+        )
+        
+        if self._HttpStatusSuccess(response.status):
+            result = json.loads(response.read().decode("utf-8"))
+            return result["web_url"]
+        
+        result = response.read().decode("utf-8")
+        print(f"❌ Failed to create merge request in project '{project_path}'.")
+        print(result)
+        return ""
 
     @classmethod
     def encode_project_path(cls, project_path: str) -> str:
