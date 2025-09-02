@@ -145,7 +145,7 @@ class _Default(object):
     sync_tags = True
     gitlab_url = None
     enable_central_ci_pipeline = None
-    mono_upload_create_mr_for_central_ci_projects = True
+    mono_upload_create_mr_for_central_ci_project = True
     mono_upload_create_mr_for_business_projects = True
 
     def __eq__(self, other):
@@ -1719,7 +1719,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
         d.mono_upload_create_mr_for_central_ci_projects = XmlBool(
-            node, "mono-upload-create-mr-for-central-ci-projects", True
+            node, "mono-upload-create-mr-for-central-ci-project", True
         )
         d.mono_upload_create_mr_for_business_projects = XmlBool(
             node, "mono-upload-create-mr-for-business-projects", True

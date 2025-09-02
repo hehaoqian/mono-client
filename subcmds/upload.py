@@ -143,6 +143,16 @@ class GitlabCentralCiHelper:
         )
 
     def TriggerPipelines(self, branches: List[ReviewableBranch]) -> None:
+        topics = self._FetchTopics(branches)
+        if not topics:
+            print("No central ci pipeline triggered as no topics found.")
+            return
+
+        for topic in topics:
+            self.TriggerPipeline(topic)
+    
+    # TODO(luzhiyuan.deer): Add cache
+    def _FetchTopics(self, branches: List[ReviewableBranch]) -> None:
         topics: Set[str] = set()
         for branch in branches:
             mr_source_branch = branch.name
@@ -150,12 +160,9 @@ class GitlabCentralCiHelper:
             if topics_of_source_branch:
                 topics.update(topics_of_source_branch)
 
-        for topic in topics:
-            self.TriggerPipeline(topic)
-        if not topics:
-            print("No central ci pipeline triggered as no topics found.")
+        return topics
 
-    def TriggerPipeline(self, topic_name: str) -> None:
+    def TriggerPipeline(self, topic_name: str) -> Set[str]:
         access_token = self._GetAccessToken()
         if not access_token:
             return
@@ -169,6 +176,46 @@ class GitlabCentralCiHelper:
             },
         )
         print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")
+    
+    def CreateMRForCentralCiProject(self, branches: List[ReviewableBranch]) -> None:
+        topics = self._FetchTopics(branches)
+        # TODO(luzhiyuan.deer): Add debug level log
+        if not topics:
+            print("No central ci project MR created as no topics found.")
+            return
+
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return
+
+        for topic_name in topics:
+            source_branch_name = f"temp-branch-for-topic-{topic_name.replace('topic::', '')}"
+            target_branch = "main"
+            self.gitlab_api.CreateBranch(
+                token=access_token,
+                project_path=self.ci_project_path,
+                branch_name=source_branch_name,
+                ref=target_branch,
+            )
+            mr_web_url: str = self.gitlab_api.CreateMR(
+                token=access_token,
+                project_path=self.ci_project_path,
+                source_branch=source_branch_name,
+                target_branch=target_branch,
+                title=f"Auto MR for topic `{topic_name}`",
+                labels=[topic_name],
+            )
+            is_success = bool(mr_web_url)
+            if is_success:
+                print(f"✅ Created MR: {mr_web_url} ({topic_name})")
+                mr_iid = mr_web_url.split("/")[-1]
+                self.gitlab_api.CloseMR(
+                    token=access_token,
+                    project_path=self.ci_project_path,
+                    merge_request_iid=mr_iid,
+                )
+            else:
+                print(f"❌ Failed to create MR for topic `{topic_name}`")
 
     def _GetAccessToken(self) -> str:
         access_token: str = self.manifest_project.config.GetString(
@@ -771,10 +818,16 @@ threshold to a different value.
         if have_errors:
             sys.exit(1)
 
-        if self.manifest.default.enable_central_ci_pipeline:
-            print("\nTriggering central ci pipeline...")
+        if not opt.dryrun:
             gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
-            gitlab_central_ci_helper.TriggerPipelines(todo)
+
+            if self.manifest.default.mono_upload_create_mr_for_central_ci_project:
+                print("\nCreating central ci project MR...")
+                gitlab_central_ci_helper.CreateMRForCentralCiProject(todo)
+
+            if self.manifest.default.enable_central_ci_pipeline:
+                print("\nTriggering central ci pipeline...")
+                gitlab_central_ci_helper.TriggerPipelines(todo)
 
     def _GetMergeBranch(self, project, local_branch=None):
         if local_branch is None:

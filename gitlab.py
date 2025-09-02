@@ -4,6 +4,7 @@ import json
 import http.client
 import urllib.parse
 import ssl
+from typing import Optional
 from http.client import HTTPResponse
 
 VariableKey = str
@@ -128,20 +129,21 @@ class GitlabAPI:
 
     def CreateBranch(self, token: str, project_path: str, branch_name: str, ref: str = "main") -> bool:
         path = f"/api/v4/projects/{self.encode_project_path(project_path)}/repository/branches"
-        
-        # Use form data as shown in the curl example
-        form_data = f"branch={urllib.parse.quote(branch_name)}&ref={urllib.parse.quote(ref)}"
-        
+
+        payload = {
+            "branch": urllib.parse.quote(branch_name),
+            "ref": urllib.parse.quote(ref),
+        }
+
         response = self.Request(
-            "POST", path, token=token, headers={"Content-Type": "application/x-www-form-urlencoded"}, body=form_data, retry=3
+            "POST", path, token=token,
+            headers={"Content-Type": "application/json"}, body=json.dumps(payload), retry=3
         )
-        
+
         if self._HttpStatusSuccess(response.status):
             return True
-        
+
         result = response.read().decode("utf-8")
-        print(f"❌ Failed to create branch '{branch_name}' in project '{project_path}'.")
-        print(result)
         return False
 
     def CreateMR(
@@ -152,33 +154,56 @@ class GitlabAPI:
         target_branch: str = "main",
         title: str = "",
         remove_source_branch: bool = True,
+        labels: Optional[List[str]] = None,
     ) -> str:
         """
         Returns:
             MR web URL if created successfully, empty string otherwise
         """
         path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests"
-        
-        # Use form data as shown in the curl example
-        form_data = (
-            f"source_branch={urllib.parse.quote(source_branch)}&"
-            f"target_branch={urllib.parse.quote(target_branch)}&"
-            f"title={urllib.parse.quote(title)}&"
-            f"remove_source_branch={str(remove_source_branch).lower()}"
-        )
-        
+
+        payload = {
+            "source_branch": urllib.parse.quote(source_branch),
+            "target_branch": urllib.parse.quote(target_branch),
+            "title": title,
+            "remove_source_branch": remove_source_branch,
+            "labels": labels,
+        }
+
         response = self.Request(
-            "POST", path, token=token, headers={"Content-Type": "application/x-www-form-urlencoded"}, body=form_data, retry=3
+            "POST", path, token=token,
+            headers={"Content-Type": "application/json"}, body=json.dumps(payload), retry=3
         )
-        
+
         if self._HttpStatusSuccess(response.status):
             result = json.loads(response.read().decode("utf-8"))
             return result["web_url"]
         
         result = response.read().decode("utf-8")
-        print(f"❌ Failed to create merge request in project '{project_path}'.")
-        print(result)
         return ""
+
+    def CloseMR(
+        self,
+        token: str,
+        project_path: str,
+        merge_request_iid: int,
+    ) -> bool:
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests/{merge_request_iid}"
+        
+        payload = {
+            "state_event": "close"
+        }
+        
+        response = self.Request(
+            "PUT", path, token=token,
+            headers={"Content-Type": "application/json"}, body=json.dumps(payload), retry=3
+        )
+        
+        if self._HttpStatusSuccess(response.status):
+            return True
+        
+        result = response.read().decode("utf-8")
+        return False
 
     @classmethod
     def encode_project_path(cls, project_path: str) -> str:
