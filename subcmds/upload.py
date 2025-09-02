@@ -173,6 +173,7 @@ class GitlabCentralCiHelper:
             branch="main",
             variables={
                 "MONOREPO_TOPIC_LABEL": topic_name,
+                "MANIFEST_FILE": self.manifest.RawManifestFileName(),
             },
         )
         print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")
