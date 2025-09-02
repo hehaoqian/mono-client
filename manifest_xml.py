@@ -1373,13 +1373,19 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         ```
         从中取出 test.xml 并返回即可。
         """
-        root = xml.dom.minidom.parse(self.manifest.manifestFile)
-        for manifest in root.childNodes:
-            if manifest.nodeName == "manifest":
-                break
-        for node in manifest.childNodes:
-            if node.nodeName == "include":
-                name = self._reqatt(node, "name")
+        name = ""
+
+        try:
+            root = xml.dom.minidom.parse(self.manifest.manifestFile)
+            for manifest in root.childNodes:
+                if manifest.nodeName == "manifest":
+                    break
+            for node in manifest.childNodes:
+                if node.nodeName == "include":
+                    name = self._reqatt(node, "name")
+        except Exception:
+            pass
+
         return name
 
     def _ParseManifest(self, node_list):
