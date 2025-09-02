@@ -1180,12 +1180,13 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        push_options = self._AdjustOptionFormatOfTopic(push_options)
-        push_options += self._GitlabMRCreationPushOptions(
-            target_branch=dest_branch,
-            draft=wip,
-            auto_create_mr=self.manifest.default.mono_upload_create_mr_for_business_projects,
-        )
+        if self.manifest.default.mono_upload_create_mr_for_business_projects:
+            push_options = self._AdjustOptionFormatOfTopic(push_options)
+            push_options += self._GitlabMRCreationPushOptions(
+                target_branch=dest_branch,
+                draft=wip,
+            )
+
         for push_option in push_options:
             cmd.append("-o")
             cmd.append(push_option)
@@ -1233,16 +1234,14 @@ class Project(object):
         cls,
         target_branch: str,
         draft: bool = False,
-        auto_create_mr: bool = True,
     ) -> List[str]:
         options = []
         
-        if auto_create_mr:
-            options.append("merge_request.create")
-            options.append(f"merge_request.target={target_branch}")
-            
-            if draft:
-                options.append("merge_request.draft")
+        options.append("merge_request.create")
+        options.append(f"merge_request.target={target_branch}")
+        
+        if draft:
+            options.append("merge_request.draft")
 
         return options
 
