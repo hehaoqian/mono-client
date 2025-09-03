@@ -1,9 +1,12 @@
 """Unittests for the subcmds/upload.py module."""
 
 from unittest import mock
+import unittest
 
 from subcmds import upload
 from manifest_xml import XmlManifest
+from project import Project, ReviewableBranch
+from git_command import GitCommand
 from tests.test_manifest_xml import ManifestParseTestCase
 
 
@@ -131,4 +134,148 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
         )
 
     def helper(self) -> upload.GitlabCentralCiHelper:
-        return upload.GitlabCentralCiHelper(self.manifest())
+        return upload.GitlabCentralCiHelper(manifest=self.manifest())
+
+
+class UploadCommandTest(unittest.TestCase):
+    """Tests for the Upload command Execute method."""
+
+    def setUp(self):
+        """Set up test fixtures."""
+        self.upload_cmd = upload.Upload()
+        
+    @mock.patch('project.GitCommand')
+    def test_upload_for_review_git_command_with_push_options(self, mock_git_command):
+        """Test that UploadForReview calls GitCommand with correct push options."""
+        # Mock the GitCommand instance
+        mock_git_instance = mock.Mock()
+        mock_git_instance.Wait.return_value = 0
+        mock_git_command.return_value = mock_git_instance
+        
+        # Create a mock project with all necessary attributes
+        mock_project = mock.Mock(spec=Project)
+        mock_project.bare_git = mock.Mock()
+        mock_project.bare_git.UpdateRef = mock.Mock()
+        
+        # Mock manifest.default.mono_upload_create_mr_for_business_projects
+        mock_project.manifest = mock.Mock()
+        mock_project.manifest.default = mock.Mock()
+        mock_project.manifest.default.mono_upload_create_mr_for_business_projects = True
+        
+        # Mock the helper methods to return lists instead of Mock objects
+        mock_project._AdjustOptionFormatOfTopic.return_value = []
+        mock_project._GitlabMRCreationPushOptions.return_value = ['merge_request.create', 'merge_request.target=main']
+        
+        # Create a simple branch object to avoid Mock issues with string concatenation
+        class SimpleBranch:
+            def __init__(self):
+                self.name = 'test-branch'
+                self.project = mock_project
+                self.remote = mock.Mock()
+                self.remote.url = 'https://example.com/repo.git'
+        
+        mock_branch = SimpleBranch()
+        
+        # Mock GetBranch to return our simple branch object
+        mock_project.GetBranch.return_value = mock_branch
+        
+        # Call UploadForReview method on the mock project
+        Project.UploadForReview(
+            mock_project,
+            branch=mock_branch,
+            people=([],[]),
+            dryrun=False,
+            auto_topic=False,
+            hashtags=[],
+            labels=[],
+            private=False,
+            notify=None,
+            wip=False,
+            ready=False,
+            dest_branch='main',
+            validate_certs=True,
+            push_options=['merge_request.create', 'merge_request.target=main']
+        )
+        
+        # Verify GitCommand was called with push options
+        mock_git_command.assert_called_once()
+        call_args = mock_git_command.call_args
+        cmd_args = call_args[0][1]  # Second argument is the command list
+        
+        # Check that push options are in the command
+        self.assertIn('-o', cmd_args)
+        push_option_indices = [i for i, arg in enumerate(cmd_args) if arg == '-o']
+        actual_push_options = [cmd_args[i+1] for i in push_option_indices]
+        
+        self.assertIn('merge_request.create', actual_push_options)
+        self.assertIn('merge_request.target=main', actual_push_options)
+    
+    @mock.patch('project.GitCommand')
+    def test_upload_for_review_no_push_options_when_mono_upload_disabled(self, mock_git_command):
+        """Test that UploadForReview does not add GitLab MR push options when mono_upload_create_mr_for_business_projects is False."""
+        # Mock the GitCommand instance
+        mock_git_instance = mock.Mock()
+        mock_git_instance.Wait.return_value = 0
+        mock_git_command.return_value = mock_git_instance
+        
+        # Create a mock project with all necessary attributes
+        mock_project = mock.Mock(spec=Project)
+        mock_project.bare_git = mock.Mock()
+        mock_project.bare_git.UpdateRef = mock.Mock()
+        
+        # Mock manifest.default.mono_upload_create_mr_for_business_projects as False
+        mock_project.manifest = mock.Mock()
+        mock_project.manifest.default = mock.Mock()
+        mock_project.manifest.default.mono_upload_create_mr_for_business_projects = False
+        
+        # Mock the helper methods to return lists instead of Mock objects
+        mock_project._AdjustOptionFormatOfTopic.return_value = []
+        mock_project._GitlabMRCreationPushOptions.return_value = ['merge_request.create', 'merge_request.target=main']
+        
+        # Create a simple branch object to avoid Mock issues with string concatenation
+        class SimpleBranch:
+            def __init__(self):
+                self.name = 'test-branch'
+                self.project = mock_project
+                self.remote = mock.Mock()
+                self.remote.url = 'https://example.com/repo.git'
+        
+        mock_branch = SimpleBranch()
+        
+        # Mock GetBranch to return our simple branch object
+        mock_project.GetBranch.return_value = mock_branch
+        
+        # Call UploadForReview method on the mock project
+        Project.UploadForReview(
+            mock_project,
+            branch=mock_branch,
+            people=([],[]),
+            dryrun=False,
+            auto_topic=False,
+            hashtags=[],
+            labels=[],
+            private=False,
+            notify=None,
+            wip=False,
+            ready=False,
+            dest_branch='main',
+            validate_certs=True,
+            push_options=[]
+        )
+        
+        # Verify GitCommand was called
+        mock_git_command.assert_called_once()
+        call_args = mock_git_command.call_args
+        cmd_args = call_args[0][1]  # Second argument is the command list
+        
+        # Check that no GitLab MR push options are in the command
+        if '-o' in cmd_args:
+            push_option_indices = [i for i, arg in enumerate(cmd_args) if arg == '-o']
+            actual_push_options = [cmd_args[i+1] for i in push_option_indices]
+            
+            self.assertNotIn('merge_request.create', actual_push_options)
+            self.assertNotIn('merge_request.target=main', actual_push_options)
+        
+        # Verify that the helper methods were not called when the feature is disabled
+        mock_project._AdjustOptionFormatOfTopic.assert_not_called()
+        mock_project._GitlabMRCreationPushOptions.assert_not_called()

@@ -1180,11 +1180,13 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        push_options = self._AdjustOptionFormatOfTopic(push_options)
-        push_options += self._GitlabMRCreationPushOptions(
-            target_branch=dest_branch,
-            draft=wip,
-        )
+        if not dryrun and self.manifest.default.mono_upload_create_mr_for_business_projects:
+            push_options = self._AdjustOptionFormatOfTopic(push_options)
+            push_options += self._GitlabMRCreationPushOptions(
+                target_branch=dest_branch,
+                draft=wip,
+            )
+
         for push_option in push_options:
             cmd.append("-o")
             cmd.append(push_option)
