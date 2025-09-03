@@ -1356,6 +1356,37 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                     )
                 nodes.append(node)
         return nodes
+    
+    def RawManifestFileName(self) -> str:
+        """
+        获取最初 mono init 指定的 manifest 文件名。
+
+        工作原理：
+        
+        self.manifestFile 中存储了固定的文件路径：.repo/manifest.xml，此 XML 文件内容类似于：
+        ```
+        <manifest>
+            <include name="test.xml" />
+        </manifest>
+        ```
+        从中取出 test.xml 并返回即可。
+        """
+        name = ""
+
+        try:
+            root = xml.dom.minidom.parse(self.manifestFile)
+            for manifest in root.childNodes:
+                if manifest.nodeName == "manifest":
+                    break
+            for node in manifest.childNodes:
+                if node.nodeName == "include":
+                    name = self._reqatt(node, "name")
+                    break
+        except Exception as error:
+            print(f"⚠️ Failed to get manifest file name. {error}")
+            pass
+
+        return name
 
     def _ParseManifest(self, node_list):
         for node in itertools.chain(*node_list):
