@@ -34,7 +34,10 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
                 token="a-token",
                 project_path="test-mono/monorepo-ci-project",
                 branch="main",
-                variables={"MONOREPO_TOPIC_LABEL": "topic::feature1"},
+                variables={
+                    "MONOREPO_TOPIC_LABEL": "topic::feature1",
+                    "MANIFEST_FILE": "",
+                },
             )
 
     def test_get_access_token(self):

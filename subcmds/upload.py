@@ -26,11 +26,11 @@
 #     176 177 178 179 180 181 182 183 184 185
 #     186 187 188 189 190 191 192 193 194 195
 #     196 197 198 199 200 201 202 203 204 205
-#     206 207 208 209 210 211 212 220 221 222
-#     223 224 238 239 255 353 357 373 459 475
-#     476 477 478 479 480 481 482 483 484 485
-#     486 487 488 489 601 602 603 727 762 774
-#     775 776 777 778 821 845 849
+#     206 207 208 209 210 211 212 213 214 222
+#     223 224 225 226 240 241 257 355 359 375
+#     461 477 478 479 480 481 482 483 484 485
+#     486 487 488 489 490 491 603 604 605 729
+#     764 776 777 778 779 780 823 847 851
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -160,12 +160,14 @@ class GitlabCentralCiHelper:
         if not access_token:
             return
 
+        # TODO(luzhiyuan.deer) Add E2E test (really trigger pipeline)
         pipeline_url = self.gitlab_api.TriggerPipeline(
             token=access_token,
             project_path=self.ci_project_path,
             branch="main",
             variables={
                 "MONOREPO_TOPIC_LABEL": topic_name,
+                "MANIFEST_FILE": self.manifest.RawManifestFileName(),
             },
         )
         print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")

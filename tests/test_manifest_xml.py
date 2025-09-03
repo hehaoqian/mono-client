@@ -16,10 +16,19 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 930 931 932 933 934 935 936 937 938
+#     25 26 27 28 29 30 31 32 33 34
 #     939 940 941 942 943 944 945 946 947 948
 #     949 950 951 952 953 954 955 956 957 958
-#     959 960 961 962
+#     959 960 961 962 963 964 965 966 967 968
+#     969 970 971 1169 1170 1171 1172 1173 1174 1175
+#     1176 1177 1178 1179 1180 1181 1182 1183 1184 1185
+#     1186 1187 1188 1189 1190 1191 1192 1193 1194 1195
+#     1196 1197 1198 1199 1200 1201 1202 1203 1204 1205
+#     1206 1207 1208 1209 1210 1211 1212 1213 1214 1215
+#     1216 1217 1218 1219 1220 1221 1222 1223 1224 1225
+#     1226 1227 1228 1229 1230 1231 1232 1233 1234 1235
+#     1236 1237 1238 1239 1240 1241 1242 1243 1244 1245
+#     1246 1247
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1157,3 +1166,82 @@ class ExtendProjectElementTests(ManifestParseTestCase):
         )
         self.assertEqual(len(manifest.projects), 1)
         self.assertEqual(manifest.projects[0].upstream, "bar")
+
+
+class RawManifestFileNameTests(ManifestParseTestCase):
+    """Tests for RawManifestFileName method."""
+
+    def test_raw_manifest_filename_with_include(self):
+        """Test RawManifestFileName returns correct filename from include tag."""
+        # Create a manifest file with include tag
+        manifest_content = '''
+<manifest>
+    <include name="test.xml" />
+</manifest>
+'''
+        with open(self.manifest_file, "w", encoding="utf-8") as fp:
+            fp.write(manifest_content)
+        
+        manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
+        result = manifest.RawManifestFileName()
+        self.assertEqual(result, "test.xml")
+
+    def test_raw_manifest_filename_no_include(self):
+        """Test RawManifestFileName returns empty string when no include tag."""
+        # Create a manifest file without include tag
+        manifest_content = '''
+<manifest>
+    <remote name="origin" fetch="https://example.com" />
+    <default remote="origin" revision="main" />
+    <project name="test" path="test" />
+</manifest>
+'''
+        with open(self.manifest_file, "w", encoding="utf-8") as fp:
+            fp.write(manifest_content)
+        
+        manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
+        result = manifest.RawManifestFileName()
+        self.assertEqual(result, "")
+
+    def test_raw_manifest_filename_empty_manifest(self):
+        """Test RawManifestFileName returns empty string for empty manifest."""
+        # Create an empty manifest file
+        manifest_content = '''
+<manifest>
+</manifest>
+'''
+        with open(self.manifest_file, "w", encoding="utf-8") as fp:
+            fp.write(manifest_content)
+        
+        manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
+        result = manifest.RawManifestFileName()
+        self.assertEqual(result, "")
+
+    def test_raw_manifest_filename_invalid_xml(self):
+        """Test RawManifestFileName handles invalid XML gracefully."""
+        # Create an invalid XML file
+        manifest_content = "invalid xml content"
+        with open(self.manifest_file, "w", encoding="utf-8") as fp:
+            fp.write(manifest_content)
+        
+        manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
+        result = manifest.RawManifestFileName()
+        self.assertEqual(result, "")
+
+    def test_raw_manifest_filename_with_nested_elements(self):
+        """Test RawManifestFileName works with nested elements."""
+        # Create a manifest file with nested elements and include
+        manifest_content = '''
+<manifest>
+    <remote name="origin" fetch="https://example.com" />
+    <default remote="origin" revision="main" />
+    <include name="nested.xml" />
+    <project name="test" path="test" />
+</manifest>
+'''
+        with open(self.manifest_file, "w", encoding="utf-8") as fp:
+            fp.write(manifest_content)
+        
+        manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
+        result = manifest.RawManifestFileName()
+        self.assertEqual(result, "nested.xml")

@@ -16,9 +16,12 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     146 147 489 626 627 628 629 630 631 632
-#     633 1715 1716 1717 1718 1719 1720 1721 1722 1723
-#     1724 1725 1726 1727 1728 1729
+#     25 26 27 149 150 492 629 630 631 632
+#     633 634 635 636 1362 1363 1364 1365 1366 1367
+#     1368 1369 1370 1371 1372 1373 1374 1375 1376 1377
+#     1378 1379 1380 1381 1382 1383 1384 1385 1386 1387
+#     1388 1389 1390 1391 1392 1749 1750 1751 1752 1753
+#     1754 1755 1756 1757 1758 1759 1760 1761 1762 1763
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1356,6 +1359,37 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                     )
                 nodes.append(node)
         return nodes
+    
+    def RawManifestFileName(self) -> str:
+        """
+        获取最初 mono init 指定的 manifest 文件名。
+
+        工作原理：
+        
+        self.manifestFile 中存储了固定的文件路径：.repo/manifest.xml，此 XML 文件内容类似于：
+        ```
+        <manifest>
+            <include name="test.xml" />
+        </manifest>
+        ```
+        从中取出 test.xml 并返回即可。
+        """
+        name = ""
+
+        try:
+            root = xml.dom.minidom.parse(self.manifestFile)
+            for manifest in root.childNodes:
+                if manifest.nodeName == "manifest":
+                    break
+            for node in manifest.childNodes:
+                if node.nodeName == "include":
+                    name = self._reqatt(node, "name")
+                    break
+        except Exception as error:
+            print(f"⚠️ Failed to get manifest file name. {error}")
+            pass
+
+        return name
 
     def _ParseManifest(self, node_list):
         for node in itertools.chain(*node_list):
