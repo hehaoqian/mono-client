@@ -24,16 +24,16 @@
 #     738 739 740 741 742 743 744 745 746 747
 #     748 749 750 829 830 831 832 833 834 948
 #     1122 1123 1124 1125 1126 1127 1162 1163 1164 1170
-#     1183 1184 1185 1186 1187 1188 1194 1200 1205 1206
+#     1183 1184 1185 1186 1187 1188 1189 1190 1196 1202
 #     1207 1208 1209 1210 1211 1212 1213 1214 1215 1216
 #     1217 1218 1219 1220 1221 1222 1223 1224 1225 1226
 #     1227 1228 1229 1230 1231 1232 1233 1234 1235 1236
-#     1237 1238 1239 1240 1241 1242 1243 1244 1245 1511
-#     1588 1589 1590 1592 1593 1594 1595 1596 1597 1598
+#     1237 1238 1239 1240 1241 1242 1243 1244 1245 1246
+#     1247 1513 1590 1591 1592 1594 1595 1596 1597 1598
 #     1599 1600 1601 1602 1603 1604 1605 1606 1607 1608
-#     1820 1880 1904 1905 1906 1909 1912 1913 1914 1915
-#     1916 1917 3145 3825 3864 3865 3866 3867 3880 3881
-#     3882 3883 4191 4440 4511 4513
+#     1609 1610 1822 1882 1906 1907 1908 1911 1914 1915
+#     1916 1917 1918 1919 3147 3827 3866 3867 3868 3869
+#     3882 3883 3884 3885 4193 4442 4513 4515
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1180,11 +1180,13 @@ class Project(object):
         if git_require((1, 8, 3)):
             cmd.append("--no-follow-tags")
 
-        push_options = self._AdjustOptionFormatOfTopic(push_options)
-        push_options += self._GitlabMRCreationPushOptions(
-            target_branch=dest_branch,
-            draft=wip,
-        )
+        if not dryrun and self.manifest.default.mono_upload_create_mr_for_business_projects:
+            push_options = self._AdjustOptionFormatOfTopic(push_options)
+            push_options += self._GitlabMRCreationPushOptions(
+                target_branch=dest_branch,
+                draft=wip,
+            )
+
         for push_option in push_options:
             cmd.append("-o")
             cmd.append(push_option)
