@@ -8,6 +8,7 @@ from manifest_xml import XmlManifest
 from project import Project, ReviewableBranch
 from git_command import GitCommand
 from tests.test_manifest_xml import ManifestParseTestCase
+from tests import test_manifest_xml
 
 
 class GitlabCentralCiHelperTest(ManifestParseTestCase):
@@ -279,3 +280,211 @@ class UploadCommandTest(unittest.TestCase):
         # Verify that the helper methods were not called when the feature is disabled
         mock_project._AdjustOptionFormatOfTopic.assert_not_called()
         mock_project._GitlabMRCreationPushOptions.assert_not_called()
+
+
+class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
+    """Tests for the CreateMRForCentralCiProject method."""
+
+    def setUp(self):
+        """Set up test fixtures."""
+        super().setUp()
+        self.helper = upload.GitlabCentralCiHelper(manifest=self.manifest())
+
+    def manifest(self) -> XmlManifest:
+        return self.getXmlManifest(
+            """
+            <manifest>
+                <remote name="default-remote" fetch="https://example.com/test-mono" />
+                <default
+                    remote="default-remote"
+                    revision="refs/heads/main"
+                    gitlab-url="https://example.com"
+                    enable-central-ci-pipeline="true"/>
+                <project name="myproject" />
+            </manifest>
+            """
+        )
+
+    def test_create_mr_success(self):
+        """Test successful MR creation for central CI project."""
+        # Mock branches with topics
+        mock_branch1 = mock.Mock(spec=ReviewableBranch)
+        mock_branch1.name = "feature-branch-1"
+        mock_branch1.project = mock.Mock()
+        mock_branch1.project.GitlabPath = "test-mono/project1"
+        
+        mock_branch2 = mock.Mock(spec=ReviewableBranch)
+        mock_branch2.name = "feature-branch-2"
+        mock_branch2.project = mock.Mock()
+        mock_branch2.project.GitlabPath = "test-mono/project2"
+        
+        branches = [mock_branch1, mock_branch2]
+        
+        # Mock _FetchTopics to return some topics
+        topics = ["topic::feature1", "topic::feature2"]
+        
+        with mock.patch.object(
+            self.helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            self.helper, "_GetAccessToken", return_value="valid-token"
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CreateBranch"
+        ) as mock_create_branch, mock.patch.object(
+            self.helper.gitlab_api, "CreateMR", return_value="https://example.com/mr/123"
+        ) as mock_create_mr, mock.patch.object(
+            self.helper.gitlab_api, "CloseMR"
+        ) as mock_close_mr, mock.patch("builtins.print") as mock_print:
+            
+            self.helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify CreateBranch was called for each topic
+            self.assertEqual(mock_create_branch.call_count, 2)
+            mock_create_branch.assert_any_call(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                branch_name="temp-branch-for-topic-feature1",
+                ref="main",
+            )
+            mock_create_branch.assert_any_call(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                branch_name="temp-branch-for-topic-feature2",
+                ref="main",
+            )
+            
+            # Verify CreateMR was called for each topic
+            self.assertEqual(mock_create_mr.call_count, 2)
+            mock_create_mr.assert_any_call(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                source_branch="temp-branch-for-topic-feature1",
+                target_branch="main",
+                title="Auto MR for topic `topic::feature1`",
+                labels=["topic::feature1"],
+            )
+            mock_create_mr.assert_any_call(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                source_branch="temp-branch-for-topic-feature2",
+                target_branch="main",
+                title="Auto MR for topic `topic::feature2`",
+                labels=["topic::feature2"],
+            )
+            
+            # Verify CloseMR was called for each MR
+            self.assertEqual(mock_close_mr.call_count, 2)
+            mock_close_mr.assert_any_call(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                merge_request_iid="123",
+            )
+            
+            # Verify success messages were printed
+            mock_print.assert_any_call("✅ Created MR: https://example.com/mr/123 (topic::feature1)")
+            mock_print.assert_any_call("✅ Created MR: https://example.com/mr/123 (topic::feature2)")
+
+    def test_create_mr_no_topics(self):
+        """Test when no topics are found."""
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        
+        branches = [mock_branch]
+        
+        with mock.patch.object(
+            self.helper, "_FetchTopics", return_value=set()
+        ), mock.patch("builtins.print") as mock_print:
+            
+            self.helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify the "no topics" message was printed
+            mock_print.assert_called_once_with("No central ci project MR created as no topics found.")
+
+    def test_create_mr_no_access_token(self):
+        """Test when no access token is available."""
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        
+        branches = [mock_branch]
+        topics = ["topic::feature1"]
+        
+        with mock.patch.object(
+            self.helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            self.helper, "_GetAccessToken", return_value=""
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CreateBranch"
+        ) as mock_create_branch:
+            
+            self.helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify no GitLab API calls were made
+            mock_create_branch.assert_not_called()
+
+    def test_create_mr_failed(self):
+        """Test when MR creation fails."""
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        
+        branches = [mock_branch]
+        topics = ["topic::feature1"]
+        
+        with mock.patch.object(
+            self.helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            self.helper, "_GetAccessToken", return_value="valid-token"
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CreateBranch"
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CreateMR", return_value=""  # Empty string indicates failure
+        ) as mock_create_mr, mock.patch.object(
+            self.helper.gitlab_api, "CloseMR"
+        ) as mock_close_mr, mock.patch("builtins.print") as mock_print:
+            
+            self.helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify CreateMR was called
+            mock_create_mr.assert_called_once()
+            
+            # Verify CloseMR was not called since MR creation failed
+            mock_close_mr.assert_not_called()
+            
+            # Verify failure message was printed
+            mock_print.assert_called_with("❌ Failed to create MR for topic `topic::feature1`")
+
+    def test_create_mr_topic_name_formatting(self):
+        """Test that topic names are properly formatted in branch names."""
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        
+        branches = [mock_branch]
+        topics = ["topic::complex-feature-name"]
+        
+        with mock.patch.object(
+            self.helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            self.helper, "_GetAccessToken", return_value="valid-token"
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CreateBranch"
+        ) as mock_create_branch, mock.patch.object(
+            self.helper.gitlab_api, "CreateMR", return_value="https://example.com/mr/456"
+        ), mock.patch.object(
+            self.helper.gitlab_api, "CloseMR"
+        ):
+            
+            self.helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify the branch name was properly formatted (topic:: prefix removed)
+            mock_create_branch.assert_called_once_with(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                branch_name="temp-branch-for-topic-complex-feature-name",
+                ref="main",
+            )

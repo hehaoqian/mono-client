@@ -124,9 +124,9 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
             mock_request.assert_called_with(
                 "POST",
                 "/api/v4/projects/test-mono%2Fmonorepo-ci-project/pipeline",
+                token="fake-token",
                 headers={
                     "Content-Type": "application/json",
-                    "PRIVATE-TOKEN": "fake-token",
                 },
                 body=json.dumps(
                     {
