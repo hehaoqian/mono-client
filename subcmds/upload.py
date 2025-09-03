@@ -233,8 +233,8 @@ class GitlabCentralCiHelper:
         )
         if not access_token:
             prompt = (
-                "To trigger the central ci pipeline, You need to fill in Personal Access Token.\n"
-                "Related document: https://docs.gitlab.cn/jh/user/profile/personal_access_tokens.html\n"
+                "Personal Access Token is required for central ci project operations.\n"
+                "Documentation: https://docs.gitlab.cn/jh/user/profile/personal_access_tokens.html\n"
                 "Please enter your Token (Press Enter to skip): "
             )
             access_token = input(prompt).strip()
