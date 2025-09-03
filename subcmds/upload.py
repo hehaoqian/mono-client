@@ -32,12 +32,12 @@
 #     236 237 238 239 240 241 242 243 244 245
 #     246 247 248 249 250 251 252 253 254 255
 #     256 257 258 259 260 261 262 263 264 265
-#     266 267 268 276 277 278 279 280 294 295
-#     311 409 413 429 515 531 532 533 534 535
+#     266 267 268 269 277 278 279 280 281 295
+#     296 312 410 414 430 516 532 533 534 535
 #     536 537 538 539 540 541 542 543 544 545
-#     657 658 659 783 818 827 828 829 830 834
-#     835 836 837 838 839 840 841 842 843 844
-#     845 888 912 916
+#     546 658 659 660 784 819 831 832 833 834
+#     835 836 837 838 839 840 841 842 885 909
+#     913
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -218,6 +218,7 @@ class GitlabCentralCiHelper:
             if is_success:
                 print(f"✅ Created MR: {mr_web_url} ({topic_name})")
                 mr_iid = mr_web_url.split("/")[-1]
+                # 创建后立刻关闭 MR，因为此 MR 没有 Commit，会导致 "Merge all" 不能启用
                 self.gitlab_api.CloseMR(
                     token=access_token,
                     project_path=self.ci_project_path,
@@ -824,10 +825,6 @@ threshold to a different value.
                     file=sys.stderr,
                 )
 
-        # if self.manifest.default.enable_central_ci_pipeline:
-        #     print("\nTriggering central ci pipeline...")
-        #     gitlab_central_ci_helper = GitlabCentralCiHelper(self.manifest)
-        #     gitlab_central_ci_helper.TriggerPipelines(todo)
         if have_errors:
             sys.exit(1)
 
