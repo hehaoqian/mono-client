@@ -34,7 +34,7 @@ import re
 import sys
 import xml.dom.minidom
 import urllib.parse
-from typing import List, Optional
+from typing import List, Optional, Dict
 
 import gitc_utils
 from git_config import GitConfig
@@ -170,6 +170,35 @@ class _PushOptions(object):
     def __init__(self):
         self.central_ci_project: List[str] = []
         self.business_projects: List[str] = []
+
+    def fetch_central_ci_project_variables(self) -> Dict[str, str]:
+        """Parse ci.variable options from a list of push options.
+
+        Returns:
+            {
+                "THE_VAR_NAME": "the_value",
+            }
+        """
+        variables = {}
+        try:
+            for option in self.central_ci_project:
+                # Parse ci.variable options like: ci.variable='VAR_NAME=value'
+                if not option.startswith('ci.variable='):
+                    continue
+
+                var_definition = option[12:]
+                # Handle both single and double quotes
+                if ((var_definition.startswith("'") and var_definition.endswith("'")) or
+                    (var_definition.startswith('"') and var_definition.endswith('"'))):
+                    var_definition = var_definition[1:-1]
+                
+                # Split on first '=' to get variable name and value
+                if '=' in var_definition:
+                    var_name, var_value = var_definition.split('=', 1)
+                    variables[var_name] = var_value
+        except Exception as error:
+            print(f"⚠️ Fail to parse ci.variable options of `{self.central_ci_project}`. {error}")
+        return variables
 
     def __eq__(self, other):
         if not isinstance(other, _PushOptions):

@@ -1186,6 +1186,11 @@ class Project(object):
                 target_branch=dest_branch,
                 draft=wip,
             )
+        
+        # Merge push options from manifest `business_projects
+        if self.manifest.push_options and self.manifest.push_options.business_projects:
+            push_options = push_options or []
+            push_options.extend(self.manifest.push_options.business_projects)
 
         for push_option in push_options:
             cmd.append("-o")

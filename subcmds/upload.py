@@ -174,15 +174,22 @@ class GitlabCentralCiHelper:
         if not access_token:
             return
 
+        # Start with default variables
+        variables = {
+            "MONOREPO_TOPIC_LABEL": topic_name,
+            "MANIFEST_FILE": self.manifest.RawManifestFileName(),
+        }
+        
+        # Add variables from manifest push_options.central_ci_project
+        if self.manifest.push_options:
+            variables.update(self.manifest.push_options.fetch_central_ci_project_variables())
+
         # TODO(luzhiyuan.deer) Add E2E test (really trigger pipeline)
         pipeline_url = self.gitlab_api.TriggerPipeline(
             token=access_token,
             project_path=self.ci_project_path,
             branch="main",
-            variables={
-                "MONOREPO_TOPIC_LABEL": topic_name,
-                "MANIFEST_FILE": self.manifest.RawManifestFileName(),
-            },
+            variables=variables,
         )
         print(f"✅ Triggered pipeline: {pipeline_url} ({topic_name})")
 
