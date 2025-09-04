@@ -100,16 +100,43 @@ def sort_attributes(manifest):
         The XML manifest with the attributes of all elements sorted
         alphabetically.
     """
-    new_manifest = ""
-    # This will find every element in the XML manifest, whether they have
-    # attributes or not. This simplifies recreating the manifest below.
-    matches = re.findall(
-        r'(<[/?]?[a-z-]+\s*)((?:\S+?="[^"]+"\s*?)*)(\s*[/?]?>)', manifest
-    )
-    for head, attrs, tail in matches:
-        m = re.findall(r'\S+?="[^"]+"', attrs)
-        new_manifest += head + " ".join(sorted(m)) + tail
-    return new_manifest
+    # Use xml.dom.minidom to properly parse and reconstruct the XML
+    # while preserving text content and sorting attributes
+    import xml.dom.minidom
+    
+    try:
+        doc = xml.dom.minidom.parseString(manifest)
+        
+        def sort_element_attributes(element):
+            if element.nodeType == xml.dom.Node.ELEMENT_NODE:
+                # Get all attributes
+                attrs = element.attributes
+                if attrs:
+                    # Create a sorted list of attribute items
+                    sorted_attrs = sorted(attrs.items())
+                    # Clear existing attributes
+                    for i in range(attrs.length - 1, -1, -1):
+                        attrs.removeNamedItem(attrs.item(i).name)
+                    # Add back in sorted order
+                    for name, value in sorted_attrs:
+                        element.setAttribute(name, value)
+                
+                # Recursively sort child elements
+                for child in element.childNodes:
+                    sort_element_attributes(child)
+        
+        sort_element_attributes(doc.documentElement)
+        return doc.toxml()
+    except:
+        # Fallback to original implementation if XML parsing fails
+        new_manifest = ""
+        matches = re.findall(
+            r'(<[/?]?[a-z-]+\s*)((?:\S+?="[^"]+"\s*?)*)\s*([/?]?>)', manifest
+        )
+        for head, attrs, tail in matches:
+            m = re.findall(r'\S+?="[^"]+"', attrs)
+            new_manifest += head + " ".join(sorted(m)) + tail
+        return new_manifest
 
 
 class ManifestParseTestCase(unittest.TestCase):
@@ -1245,3 +1272,236 @@ class RawManifestFileNameTests(ManifestParseTestCase):
         manifest = manifest_xml.XmlManifest(self.repodir, self.manifest_file)
         result = manifest.RawManifestFileName()
         self.assertEqual(result, "nested.xml")
+
+
+class PushOptionsElementTests(ManifestParseTestCase):
+    """Tests for <push-options>."""
+
+    def test_push_options_basic(self):
+        """Check basic _PushOptions functionality."""
+        a = manifest_xml._PushOptions()
+        a.central_ci_project = ["option1", "option2"]
+        a.business_projects = ["option3", "option4"]
+        
+        b = manifest_xml._PushOptions()
+        b.central_ci_project = ["option1", "option2"]
+        b.business_projects = ["option3", "option4"]
+        
+        c = manifest_xml._PushOptions()
+        c.central_ci_project = ["different-option"]
+        c.business_projects = ["different-option"]
+        
+        # Test equality
+        self.assertEqual(a, a)
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+        self.assertNotEqual(a, None)
+        self.assertNotEqual(a, "not_push_options")
+        
+        # Test inequality
+        self.assertFalse(a != b)
+        self.assertTrue(a != c)
+        self.assertTrue(a != None)
+        self.assertTrue(a != "not_push_options")
+
+    def test_push_options_empty(self):
+        """Check empty _PushOptions."""
+        a = manifest_xml._PushOptions()
+        b = manifest_xml._PushOptions()
+        
+        self.assertEqual(a, b)
+        self.assertEqual(a.central_ci_project, [])
+        self.assertEqual(a.business_projects, [])
+
+    def test_push_options_xml_parsing_new_format(self):
+        """Check push-options XML parsing with new nested format."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+      <option>central-project-option-1</option>
+      <option>central-project-option-2</option>
+    </central-ci-project>
+    <business-projects>
+      <option>business-project-option-1</option>
+      <option>business-project-option-2</option>
+      <option>business-project-option-3 xxx</option>
+      <option>merge_request.squash</option>
+      <option>ci.variable='MAX_RETRIES=10'</option>
+      <option>ci.variable='MAX_TIME=600'</option>
+      <option>ci.variable='TEST_NAME1="hello world"'</option>
+      <option>ci.variable="TEST_NAME2='hello world'"</option>
+    </business-projects>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options = manifest.push_options
+        self.assertEqual(push_options.central_ci_project, ["central-project-option-1", "central-project-option-2"])
+        self.assertEqual(
+            push_options.business_projects,
+            [
+                "business-project-option-1",
+                "business-project-option-2",
+                "business-project-option-3 xxx",
+                "merge_request.squash",
+                "ci.variable='MAX_RETRIES=10'",
+                "ci.variable='MAX_TIME=600'",
+                "ci.variable='TEST_NAME1=\"hello world\"'",
+                "ci.variable=\"TEST_NAME2='hello world'\"",
+            ],
+        )
+
+    def test_push_options_xml_parsing_empty_options(self):
+        """Check push-options XML parsing with empty options."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+    </central-ci-project>
+    <business-projects>
+    </business-projects>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options = manifest.push_options
+        self.assertEqual(push_options.central_ci_project, [])
+        self.assertEqual(push_options.business_projects, [])
+
+    def test_push_options_xml_parsing_whitespace_handling(self):
+        """Check push-options XML parsing handles whitespace correctly."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+      <option>  project-with-spaces  </option>
+      <option>\n  project-with-newlines  \n</option>
+    </central-ci-project>
+    <business-projects>
+      <option>\tbusiness-with-tabs\t</option>
+    </business-projects>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options = manifest.push_options
+        self.assertEqual(push_options.central_ci_project, ["project-with-spaces", "project-with-newlines"])
+        self.assertEqual(push_options.business_projects, ["business-with-tabs"])
+
+    def test_push_options_xml_parsing_partial_sections(self):
+        """Check push-options XML parsing with only one section."""
+        # Test with only central-ci-project
+        manifest1 = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+      <option>central-only</option>
+    </central-ci-project>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options1 = manifest1.push_options
+        self.assertEqual(push_options1.central_ci_project, ["central-only"])
+        self.assertEqual(push_options1.business_projects, [])
+        
+        # Test with only business-projects
+        manifest2 = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <business-projects>
+      <option>business-only</option>
+    </business-projects>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options2 = manifest2.push_options
+        self.assertEqual(push_options2.central_ci_project, [])
+        self.assertEqual(push_options2.business_projects, ["business-only"])
+
+    def test_push_options_xml_parsing_no_push_options(self):
+        """Check manifest without push-options element."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+</manifest>
+'''
+        )
+        
+        push_options = manifest.push_options
+        self.assertEqual(push_options.central_ci_project, [])
+        self.assertEqual(push_options.business_projects, [])
+
+    def test_push_options_xml_parsing_empty_option_tags(self):
+        """Check push-options XML parsing ignores empty option tags."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+      <option>valid-project</option>
+      <option></option>
+      <option>   </option>
+      <option>another-valid</option>
+    </central-ci-project>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        push_options = manifest.push_options
+        self.assertEqual(push_options.central_ci_project, ["valid-project", "another-valid"])
+
+    def test_push_options_toxml(self):
+        """Check push-options serialization to XML."""
+        manifest = self.getXmlManifest(
+            '''
+<manifest>
+  <remote name="test-remote" fetch="http://localhost" />
+  <default remote="test-remote" revision="refs/heads/main" />
+  <push-options>
+    <central-ci-project>
+      <option>central-1</option>
+      <option>central-2</option>
+    </central-ci-project>
+    <business-projects>
+      <option>business-1</option>
+    </business-projects>
+  </push-options>
+</manifest>
+'''
+        )
+        
+        xml_output = sort_attributes(manifest.ToXml().toxml())
+        self.assertIn('<push-options>', xml_output)
+        self.assertIn('<central-ci-project>', xml_output)
+        self.assertIn('<business-projects>', xml_output)
+        self.assertIn('<option>central-1</option>', xml_output)
+        self.assertIn('<option>central-2</option>', xml_output)
+        self.assertIn('<option>business-1</option>', xml_output)

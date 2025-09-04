@@ -34,6 +34,7 @@ import re
 import sys
 import xml.dom.minidom
 import urllib.parse
+from typing import List, Optional
 
 import gitc_utils
 from git_config import GitConfig
@@ -159,6 +160,24 @@ class _Default(object):
 
     def __ne__(self, other):
         if not isinstance(other, _Default):
+            return True
+        return self.__dict__ != other.__dict__
+
+
+class _PushOptions(object):
+    """Push options configuration within the manifest."""
+
+    def __init__(self):
+        self.central_ci_project: List[str] = []
+        self.business_projects: List[str] = []
+
+    def __eq__(self, other):
+        if not isinstance(other, _PushOptions):
+            return False
+        return self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        if not isinstance(other, _PushOptions):
             return True
         return self.__dict__ != other.__dict__
 
@@ -788,6 +807,31 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                 e.setAttribute("revision", self._superproject.revision)
             root.appendChild(e)
 
+        if (self._push_options and 
+            (self._push_options.central_ci_project or self._push_options.business_projects)):
+            root.appendChild(doc.createTextNode(""))
+            e = doc.createElement("push-options")
+            
+            if self._push_options.central_ci_project:
+                central_ci_element = doc.createElement("central-ci-project")
+                for option in self._push_options.central_ci_project:
+                    if option:  # Only add non-empty options
+                        option_element = doc.createElement("option")
+                        option_element.appendChild(doc.createTextNode(str(option)))
+                        central_ci_element.appendChild(option_element)
+                e.appendChild(central_ci_element)
+            
+            if self._push_options.business_projects:
+                business_element = doc.createElement("business-projects")
+                for option in self._push_options.business_projects:
+                    if option:  # Only add non-empty options
+                        option_element = doc.createElement("option")
+                        option_element.appendChild(doc.createTextNode(str(option)))
+                        business_element.appendChild(option_element)
+                e.appendChild(business_element)
+            
+            root.appendChild(e)
+
         if self._contactinfo.bugurl != Wrapper().BUG_URL:
             root.appendChild(doc.createTextNode(""))
             e = doc.createElement("contactinfo")
@@ -961,6 +1005,12 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         """Return default values for this manifest."""
         self._Load()
         return self._default
+
+    @property
+    def push_options(self) -> Optional[_PushOptions]:
+        """Return push options for this manifest."""
+        self._Load()
+        return self._push_options
 
     @property
     def submanifests(self):
@@ -1140,6 +1190,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         self._paths = {}
         self._remotes = {}
         self._default = None
+        self._push_options = None
         self._submanifests = {}
         self._repo_hooks_project = None
         self._superproject = None
@@ -1420,9 +1471,18 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                     raise ManifestParseError(
                         "duplicate default in %s" % (self.manifestFile)
                     )
+            elif node.nodeName == "push-options":
+                if self._push_options is not None:
+                    raise ManifestParseError(
+                        "duplicate push-options in %s" % (self.manifestFile)
+                    )
+                self._push_options = self._ParsePushOptions(node)
 
         if self._default is None:
             self._default = _Default()
+
+        if self._push_options is None:
+            self._push_options = _PushOptions()
 
         submanifest_paths = set()
         for node in itertools.chain(*node_list):
@@ -1753,7 +1813,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             node, "enable-central-ci-pipeline", False
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
-        d.mono_upload_create_mr_for_central_ci_projects = XmlBool(
+        d.mono_upload_create_mr_for_central_ci_project = XmlBool(
             node, "mono-upload-create-mr-for-central-ci-project", False
         )
         d.mono_upload_create_mr_for_business_projects = XmlBool(
@@ -1771,6 +1831,39 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                 )
 
         return d
+
+    def _ParsePushOptionsChild(self, child_node) -> List[str]:
+        """
+        Parse options from a push-options child node (central-ci-project or business-projects)
+        """
+        options = []
+        for option_node in child_node.childNodes:
+            if (option_node.nodeType == option_node.ELEMENT_NODE and 
+                option_node.nodeName == "option"):
+                option_text = ""
+                for text_node in option_node.childNodes:
+                    if text_node.nodeType == text_node.TEXT_NODE:
+                        option_text += text_node.data
+                if option_text.strip():
+                    options.append(option_text.strip())
+        return options
+
+    def _ParsePushOptions(self, node) -> _PushOptions:
+        """
+        reads a <push-options> element from the manifest file
+        Supports nested XML format only
+        """
+        push_options = _PushOptions()
+        
+        # Parse nested XML format
+        for child in node.childNodes:
+            if child.nodeType != child.ELEMENT_NODE:
+                continue
+            if child.nodeName == "central-ci-project":
+                push_options.central_ci_project = self._ParsePushOptionsChild(child)
+            elif child.nodeName == "business-projects":
+                push_options.business_projects = self._ParsePushOptionsChild(child)
+        return push_options
 
     def _ParseNotice(self, node):
         """
