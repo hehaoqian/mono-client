@@ -164,6 +164,7 @@ class _Default(object):
     sync_tags = True
     gitlab_url = None
     enable_central_ci_pipeline = None
+    central_ci_pipeline_must_success = False
     mono_upload_create_mr_for_central_ci_project = False # 默认为 False 是因为此功能需要 GitLab Token，有使用门槛
     mono_upload_create_mr_for_business_projects = True
 
@@ -696,6 +697,9 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             e.setAttribute(
                 "enable-central-ci-pipeline", d.enable_central_ci_pipeline
             )
+        if d.central_ci_pipeline_must_success:
+            have_default = True
+            e.setAttribute("central-ci-pipeline-must-success", "true")
         if d.gitlab_url:
             have_default = True
             e.setAttribute("gitlab-url", d.gitlab_url)
@@ -1854,6 +1858,9 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         d.sync_tags = XmlBool(node, "sync-tags", True)
         d.enable_central_ci_pipeline = XmlBool(
             node, "enable-central-ci-pipeline", False
+        )
+        d.central_ci_pipeline_must_success = XmlBool(
+            node, "central-ci-pipeline-must-success", False
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
         d.mono_upload_create_mr_for_central_ci_project = XmlBool(

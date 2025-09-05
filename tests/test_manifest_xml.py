@@ -1026,6 +1026,45 @@ class DefaultElementTests(ManifestParseTestCase):
             "gitlab-url must start with http or https",
         )
 
+    def test_central_ci_pipeline_must_success(self):
+        """Test central-ci-pipeline-must-success configuration."""
+        # Test default value (False)
+        manifest = self.getXmlManifest(
+            '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+            '<default/>'
+            "</manifest>"
+        )
+        self.assertFalse(manifest.default.central_ci_pipeline_must_success)
+        
+        # Test explicit true value
+        manifest = self.getXmlManifest(
+            '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+            '<default central-ci-pipeline-must-success="true"/>'
+            "</manifest>"
+        )
+        self.assertTrue(manifest.default.central_ci_pipeline_must_success)
+        
+        # Test explicit false value
+        manifest = self.getXmlManifest(
+            '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+            '<default central-ci-pipeline-must-success="false"/>'
+            "</manifest>"
+        )
+        self.assertFalse(manifest.default.central_ci_pipeline_must_success)
+        
+        # Test XML serialization when true
+        xml_output = sort_attributes(manifest.ToXml().toxml())
+        self.assertNotIn('central-ci-pipeline-must-success="true"', xml_output)
+        
+        # Test XML serialization when true (should appear in output)
+        manifest_true = self.getXmlManifest(
+            '<?xml version="1.0" encoding="UTF-8"?><manifest>'
+            '<default central-ci-pipeline-must-success="true"/>'
+            "</manifest>"
+        )
+        xml_output_true = sort_attributes(manifest_true.ToXml().toxml())
+        self.assertIn('central-ci-pipeline-must-success="true"', xml_output_true)
+
 
 class RemoteElementTests(ManifestParseTestCase):
     """Tests for <remote>."""

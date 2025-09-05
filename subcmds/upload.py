@@ -183,6 +183,10 @@ class GitlabCentralCiHelper:
         # Add variables from manifest push_options.central_ci_project
         if self.manifest.push_options:
             variables.update(self.manifest.push_options.fetch_central_ci_project_variables())
+        
+        # Add CENTRAL_CI_PIPELINE_MUST_SUCCESS variable if configured
+        if self.manifest.default.central_ci_pipeline_must_success:
+            variables["CENTRAL_CI_PIPELINE_MUST_SUCCESS"] = "true"
 
         # TODO(luzhiyuan.deer) Add E2E test (really trigger pipeline)
         pipeline_url = self.gitlab_api.TriggerPipeline(

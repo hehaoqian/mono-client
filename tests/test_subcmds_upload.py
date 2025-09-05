@@ -44,6 +44,42 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
                 },
             )
 
+    def test_trigger_pipeline_with_central_ci_pipeline_must_success(self):
+        """Test TriggerPipeline adds CENTRAL_CI_PIPELINE_MUST_SUCCESS variable when configured."""
+        # Create manifest with central-ci-pipeline-must-success=true
+        manifest = self.getXmlManifest(
+            """
+            <manifest>
+                <remote name="default-remote" fetch="https://example.com/test-mono" />
+                <default
+                    remote="default-remote"
+                    revision="refs/heads/main"
+                    gitlab-url="https://example.com"
+                    enable-central-ci-pipeline="true"
+                    central-ci-pipeline-must-success="true"/>
+                <project name="myproject" />
+            </manifest>
+            """
+        )
+        helper = upload.GitlabCentralCiHelper(manifest=manifest)
+
+        with mock.patch.object(
+            helper, "_GetAccessToken", return_value="a-token"
+        ), mock.patch.object(
+            helper.gitlab_api, "TriggerPipeline"
+        ) as mock_trigger_pipeline:
+            helper.TriggerPipeline("topic::feature1")
+            mock_trigger_pipeline.assert_called_once_with(
+                token="a-token",
+                project_path="test-mono/monorepo-ci-project",
+                branch="main",
+                variables={
+                    "MONOREPO_TOPIC_LABEL": "topic::feature1",
+                    "MANIFEST_FILE": "",
+                    "CENTRAL_CI_PIPELINE_MUST_SUCCESS": "true",
+                },
+            )
+
     def test_get_access_token(self):
         helper = self.helper()
 
