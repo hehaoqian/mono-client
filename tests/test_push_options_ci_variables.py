@@ -107,6 +107,51 @@ class TestPushOptionsCiVariables(unittest.TestCase):
         expected = {'MESSAGE': 'Hello World with spaces'}
         self.assertEqual(result, expected)
 
+    def test_parse_variable_with_special_characters(self):
+        """Test parsing variables with special characters in values."""
+        self.push_options.central_ci_project = [
+            "ci.variable='SPECIAL=@#$%^&*()'",
+            'ci.variable="PATH=/usr/bin:/usr/local/bin"',
+            "ci.variable='JSON={\"key\": \"value\"}'",
+            "ci.variable='TEST_QUOTA1=\"hello world\"'",
+            "ci.variable='TEST_QUOTA2=hello world'",
+            'ci.variable=\'TEST_QUOTA3="hello world"\'',
+        ]
+        result = self.push_options.fetch_central_ci_project_variables()
+        expected = {
+            'SPECIAL': '@#$%^&*()',
+            'PATH': '/usr/bin:/usr/local/bin',
+            'JSON': '{"key": "value"}',
+            'JSON': '{"key": "value"}',
+            'TEST_QUOTA1': 'hello world',
+            'TEST_QUOTA2': 'hello world',
+            'TEST_QUOTA3': 'hello world',
+        }
+        self.assertEqual(result, expected)
+
+    def test_parse_variable_with_empty_value(self):
+        """Test parsing variables with empty values."""
+        self.push_options.central_ci_project = [
+            "ci.variable='EMPTY_VAR='",
+            'ci.variable="ANOTHER_EMPTY="'
+        ]
+        result = self.push_options.fetch_central_ci_project_variables()
+        expected = {
+            'EMPTY_VAR': '',
+            'ANOTHER_EMPTY': ''
+        }
+        self.assertEqual(result, expected)
+
+    def test_parse_variable_with_duplicate_names(self):
+        """Test parsing variables with duplicate names (last one wins)."""
+        self.push_options.central_ci_project = [
+            "ci.variable='VAR=first_value'",
+            "ci.variable='VAR=second_value'"
+        ]
+        result = self.push_options.fetch_central_ci_project_variables()
+        expected = {'VAR': 'second_value'}
+        self.assertEqual(result, expected)
+
 
 if __name__ == '__main__':
     unittest.main()

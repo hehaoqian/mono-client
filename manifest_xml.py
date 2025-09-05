@@ -211,7 +211,7 @@ class _PushOptions(object):
                 # Split on first '=' to get variable name and value
                 if '=' in var_definition:
                     var_name, var_value = var_definition.split('=', 1)
-                    variables[var_name] = var_value
+                    variables[var_name] = var_value.strip('"').strip("'")
         except Exception as error:
             print(f"⚠️ Fail to parse ci.variable options of `{self.central_ci_project}`. {error}")
         return variables
