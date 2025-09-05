@@ -17,8 +17,8 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     35 36 37 38 39 40 41 42 43 49
-#     50 58 59 60 63 64 132 133 134 135
+#     35 36 37 38 39 40 41 42 43 44
+#     50 51 59 60 61 64 65 133 134 135
 #     136 137 138 139 140 141 142 143 144 145
 #     146 147 148 149 150 151 152 153 154 155
 #     156 157 158 159 160 161 162 163 164 165
@@ -33,11 +33,12 @@
 #     246 247 248 249 250 251 252 253 254 255
 #     256 257 258 259 260 261 262 263 264 265
 #     266 267 268 269 270 271 272 273 274 275
-#     276 284 285 286 287 288 302 303 319 417
-#     421 437 523 539 540 541 542 543 544 545
-#     546 547 548 549 550 551 552 553 665 666
-#     667 791 826 838 839 840 841 842 843 844
-#     845 846 847 848 849 892 916 920
+#     276 277 278 279 280 281 289 290 291 292
+#     293 307 308 324 422 426 442 528 544 545
+#     546 547 548 549 550 551 552 553 554 555
+#     556 557 558 670 671 672 796 831 843 844
+#     845 846 847 848 849 850 851 852 853 854
+#     897 921 925
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -183,6 +184,10 @@ class GitlabCentralCiHelper:
         # Add variables from manifest push_options.central_ci_project
         if self.manifest.push_options:
             variables.update(self.manifest.push_options.fetch_central_ci_project_variables())
+        
+        # Add CENTRAL_CI_PIPELINE_MUST_SUCCESS variable if configured
+        if self.manifest.default.central_ci_pipeline_must_success:
+            variables["CENTRAL_CI_PIPELINE_MUST_SUCCESS"] = "true"
 
         # TODO(luzhiyuan.deer) Add E2E test (really trigger pipeline)
         pipeline_url = self.gitlab_api.TriggerPipeline(
