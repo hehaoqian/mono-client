@@ -163,6 +163,10 @@ class UploadCommandTest(unittest.TestCase):
         mock_project.manifest.default = mock.Mock()
         mock_project.manifest.default.mono_upload_create_mr_for_business_projects = True
         
+        # Mock push_options to avoid Mock iteration error
+        mock_project.manifest.push_options = mock.Mock()
+        mock_project.manifest.push_options.business_projects = []
+        
         # Mock the helper methods to return lists instead of Mock objects
         mock_project._AdjustOptionFormatOfTopic.return_value = []
         mock_project._GitlabMRCreationPushOptions.return_value = ['merge_request.create', 'merge_request.target=main']
@@ -228,6 +232,10 @@ class UploadCommandTest(unittest.TestCase):
         mock_project.manifest = mock.Mock()
         mock_project.manifest.default = mock.Mock()
         mock_project.manifest.default.mono_upload_create_mr_for_business_projects = False
+        
+        # Mock push_options to avoid Mock iteration error
+        mock_project.manifest.push_options = mock.Mock()
+        mock_project.manifest.push_options.business_projects = []
         
         # Mock the helper methods to return lists instead of Mock objects
         mock_project._AdjustOptionFormatOfTopic.return_value = []

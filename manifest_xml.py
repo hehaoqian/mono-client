@@ -16,13 +16,27 @@
 # These modified lines (line number) are:
 #
 #     15 16 17 18 19 20 21 22 23 24
-#     25 26 27 28 150 151 152 153 495 632
-#     633 634 635 636 637 638 639 1365 1366 1367
-#     1368 1369 1370 1371 1372 1373 1374 1375 1376 1377
-#     1378 1379 1380 1381 1382 1383 1384 1385 1386 1387
-#     1388 1389 1390 1391 1392 1393 1394 1395 1752 1753
-#     1754 1755 1756 1757 1758 1759 1760 1761 1762 1763
-#     1764 1765 1766 1767 1768 1769 1770 1771 1772
+#     25 26 27 28 29 30 31 32 33 34
+#     35 36 37 38 39 40 41 42 51 165
+#     166 167 168 181 182 183 184 185 186 187
+#     188 189 190 191 192 193 194 195 196 197
+#     198 199 200 201 202 203 204 205 206 207
+#     208 209 210 211 212 213 214 215 216 217
+#     218 219 220 221 222 223 224 225 226 227
+#     557 694 695 696 697 698 699 700 701 853
+#     854 855 856 857 858 859 860 861 862 863
+#     864 865 866 867 868 869 870 871 872 873
+#     874 875 876 877 1052 1053 1054 1055 1056 1057
+#     1236 1459 1460 1461 1462 1463 1464 1465 1466 1467
+#     1468 1469 1470 1471 1472 1473 1474 1475 1476 1477
+#     1478 1479 1480 1481 1482 1483 1484 1485 1486 1487
+#     1488 1489 1517 1518 1519 1520 1521 1522 1527 1528
+#     1529 1855 1856 1857 1858 1859 1860 1861 1862 1863
+#     1864 1865 1866 1867 1868 1869 1870 1871 1872 1873
+#     1874 1875 1878 1879 1880 1881 1882 1883 1884 1885
+#     1886 1887 1888 1889 1890 1891 1892 1893 1894 1895
+#     1896 1897 1898 1899 1900 1901 1902 1903 1904 1905
+#     1906 1907 1908 1909 1910
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -34,6 +48,7 @@ import re
 import sys
 import xml.dom.minidom
 import urllib.parse
+from typing import List, Optional, Dict
 
 import gitc_utils
 from git_config import GitConfig
@@ -159,6 +174,53 @@ class _Default(object):
 
     def __ne__(self, other):
         if not isinstance(other, _Default):
+            return True
+        return self.__dict__ != other.__dict__
+
+
+class _PushOptions(object):
+    """Push options configuration within the manifest."""
+
+    def __init__(self):
+        self.central_ci_project: List[str] = []
+        self.business_projects: List[str] = []
+
+    def fetch_central_ci_project_variables(self) -> Dict[str, str]:
+        """Parse ci.variable options from a list of push options.
+
+        Returns:
+            {
+                "THE_VAR_NAME": "the_value",
+            }
+        """
+        variables = {}
+        try:
+            for option in self.central_ci_project:
+                # Parse ci.variable options like: ci.variable='VAR_NAME=value'
+                if not option.startswith('ci.variable='):
+                    continue
+
+                var_definition = option[12:]
+                # Handle both single and double quotes
+                if ((var_definition.startswith("'") and var_definition.endswith("'")) or
+                    (var_definition.startswith('"') and var_definition.endswith('"'))):
+                    var_definition = var_definition[1:-1]
+                
+                # Split on first '=' to get variable name and value
+                if '=' in var_definition:
+                    var_name, var_value = var_definition.split('=', 1)
+                    variables[var_name] = var_value
+        except Exception as error:
+            print(f"⚠️ Fail to parse ci.variable options of `{self.central_ci_project}`. {error}")
+        return variables
+
+    def __eq__(self, other):
+        if not isinstance(other, _PushOptions):
+            return False
+        return self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        if not isinstance(other, _PushOptions):
             return True
         return self.__dict__ != other.__dict__
 
@@ -788,6 +850,31 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                 e.setAttribute("revision", self._superproject.revision)
             root.appendChild(e)
 
+        if (self._push_options and 
+            (self._push_options.central_ci_project or self._push_options.business_projects)):
+            root.appendChild(doc.createTextNode(""))
+            e = doc.createElement("push-options")
+            
+            if self._push_options.central_ci_project:
+                central_ci_element = doc.createElement("central-ci-project")
+                for option in self._push_options.central_ci_project:
+                    if option:  # Only add non-empty options
+                        option_element = doc.createElement("option")
+                        option_element.appendChild(doc.createTextNode(str(option)))
+                        central_ci_element.appendChild(option_element)
+                e.appendChild(central_ci_element)
+            
+            if self._push_options.business_projects:
+                business_element = doc.createElement("business-projects")
+                for option in self._push_options.business_projects:
+                    if option:  # Only add non-empty options
+                        option_element = doc.createElement("option")
+                        option_element.appendChild(doc.createTextNode(str(option)))
+                        business_element.appendChild(option_element)
+                e.appendChild(business_element)
+            
+            root.appendChild(e)
+
         if self._contactinfo.bugurl != Wrapper().BUG_URL:
             root.appendChild(doc.createTextNode(""))
             e = doc.createElement("contactinfo")
@@ -961,6 +1048,12 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         """Return default values for this manifest."""
         self._Load()
         return self._default
+
+    @property
+    def push_options(self) -> Optional[_PushOptions]:
+        """Return push options for this manifest."""
+        self._Load()
+        return self._push_options
 
     @property
     def submanifests(self):
@@ -1140,6 +1233,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         self._paths = {}
         self._remotes = {}
         self._default = None
+        self._push_options = None
         self._submanifests = {}
         self._repo_hooks_project = None
         self._superproject = None
@@ -1420,9 +1514,18 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                     raise ManifestParseError(
                         "duplicate default in %s" % (self.manifestFile)
                     )
+            elif node.nodeName == "push-options":
+                if self._push_options is not None:
+                    raise ManifestParseError(
+                        "duplicate push-options in %s" % (self.manifestFile)
+                    )
+                self._push_options = self._ParsePushOptions(node)
 
         if self._default is None:
             self._default = _Default()
+
+        if self._push_options is None:
+            self._push_options = _PushOptions()
 
         submanifest_paths = set()
         for node in itertools.chain(*node_list):
@@ -1753,7 +1856,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             node, "enable-central-ci-pipeline", False
         )
         d.gitlab_url = node.getAttribute("gitlab-url") or None
-        d.mono_upload_create_mr_for_central_ci_projects = XmlBool(
+        d.mono_upload_create_mr_for_central_ci_project = XmlBool(
             node, "mono-upload-create-mr-for-central-ci-project", False
         )
         d.mono_upload_create_mr_for_business_projects = XmlBool(
@@ -1771,6 +1874,39 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                 )
 
         return d
+
+    def _ParsePushOptionsChild(self, child_node) -> List[str]:
+        """
+        Parse options from a push-options child node (central-ci-project or business-projects)
+        """
+        options = []
+        for option_node in child_node.childNodes:
+            if (option_node.nodeType == option_node.ELEMENT_NODE and 
+                option_node.nodeName == "option"):
+                option_text = ""
+                for text_node in option_node.childNodes:
+                    if text_node.nodeType == text_node.TEXT_NODE:
+                        option_text += text_node.data
+                if option_text.strip():
+                    options.append(option_text.strip())
+        return options
+
+    def _ParsePushOptions(self, node) -> _PushOptions:
+        """
+        reads a <push-options> element from the manifest file
+        Supports nested XML format only
+        """
+        push_options = _PushOptions()
+        
+        # Parse nested XML format
+        for child in node.childNodes:
+            if child.nodeType != child.ELEMENT_NODE:
+                continue
+            if child.nodeName == "central-ci-project":
+                push_options.central_ci_project = self._ParsePushOptionsChild(child)
+            elif child.nodeName == "business-projects":
+                push_options.business_projects = self._ParsePushOptionsChild(child)
+        return push_options
 
     def _ParseNotice(self, node):
         """
