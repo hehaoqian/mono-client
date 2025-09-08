@@ -17,27 +17,35 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     35 36 37 38 39 40 41 42 43 52
-#     166 167 168 169 170 183 184 185 186 187
-#     188 189 190 191 192 193 194 195 196 197
+#     35 36 37 38 39 40 41 42 43 44
+#     45 46 47 48 49 50 51 60 174 175
+#     176 177 178 191 192 193 194 195 196 197
 #     198 199 200 201 202 203 204 205 206 207
 #     208 209 210 211 212 213 214 215 216 217
 #     218 219 220 221 222 223 224 225 226 227
-#     228 229 559 696 697 698 699 700 701 702
-#     703 704 705 706 858 859 860 861 862 863
-#     864 865 866 867 868 869 870 871 872 873
-#     874 875 876 877 878 879 880 881 882 1057
-#     1058 1059 1060 1061 1062 1241 1464 1465 1466 1467
-#     1468 1469 1470 1471 1472 1473 1474 1475 1476 1477
-#     1478 1479 1480 1481 1482 1483 1484 1485 1486 1487
-#     1488 1489 1490 1491 1492 1493 1494 1522 1523 1524
-#     1525 1526 1527 1532 1533 1534 1860 1861 1862 1863
-#     1864 1865 1866 1867 1868 1869 1870 1871 1872 1873
-#     1874 1875 1876 1877 1878 1879 1880 1881 1882 1883
-#     1886 1887 1888 1889 1890 1891 1892 1893 1894 1895
-#     1896 1897 1898 1899 1900 1901 1902 1903 1904 1905
-#     1906 1907 1908 1909 1910 1911 1912 1913 1914 1915
-#     1916 1917 1918
+#     228 229 230 231 232 233 234 235 236 237
+#     238 239 240 241 242 243 244 245 246 247
+#     248 249 250 251 252 253 254 255 585 722
+#     723 724 725 726 727 728 729 730 731 732
+#     884 885 886 887 888 889 890 891 892 893
+#     894 895 896 897 898 899 900 901 902 903
+#     904 905 906 907 908 909 910 911 912 913
+#     914 915 916 917 918 919 920 921 922 923
+#     924 925 926 1101 1102 1103 1104 1105 1106 1107
+#     1108 1109 1110 1111 1112 1291 1292 1515 1516 1517
+#     1518 1519 1520 1521 1522 1523 1524 1525 1526 1527
+#     1528 1529 1530 1531 1532 1533 1534 1535 1536 1537
+#     1538 1539 1540 1541 1542 1543 1544 1545 1573 1574
+#     1575 1576 1577 1578 1579 1580 1581 1582 1583 1584
+#     1589 1590 1591 1592 1593 1594 1920 1921 1922 1923
+#     1924 1925 1926 1927 1928 1929 1930 1931 1932 1933
+#     1934 1935 1936 1937 1938 1939 1940 1941 1942 1943
+#     1946 1947 1948 1949 1950 1951 1952 1953 1954 1955
+#     1956 1957 1958 1959 1960 1961 1962 1963 1964 1965
+#     1966 1967 1968 1969 1970 1971 1972 1973 1974 1975
+#     1976 1977 1978 1979 1980 1981 1982 1983 1984 1985
+#     1986 1987 1988 1989 1990 1991 1992 1993 1994 1995
+#     1996 1997 1998 1999 2000 2001 2002 2003 2004
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -223,6 +231,24 @@ class _PushOptions(object):
 
     def __ne__(self, other):
         if not isinstance(other, _PushOptions):
+            return True
+        return self.__dict__ != other.__dict__
+
+
+class _MrTitleSuffix(object):
+    """MR title suffix configuration within the manifest."""
+
+    def __init__(self):
+        self.central_ci_project: str = ""
+        self.business_projects: str = ""
+
+    def __eq__(self, other):
+        if not isinstance(other, _MrTitleSuffix):
+            return False
+        return self.__dict__ == other.__dict__
+
+    def __ne__(self, other):
+        if not isinstance(other, _MrTitleSuffix):
             return True
         return self.__dict__ != other.__dict__
 
@@ -880,6 +906,24 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             
             root.appendChild(e)
 
+        # Generate mr-title-suffix element if configured
+        if (self._mr_title_suffix.central_ci_project or 
+            self._mr_title_suffix.business_projects):
+            root.appendChild(doc.createTextNode(""))
+            e = doc.createElement("mr-title-suffix")
+            
+            if self._mr_title_suffix.central_ci_project:
+                central_ci_element = doc.createElement("central-ci-project")
+                central_ci_element.appendChild(doc.createTextNode(self._mr_title_suffix.central_ci_project))
+                e.appendChild(central_ci_element)
+            
+            if self._mr_title_suffix.business_projects:
+                business_element = doc.createElement("business-projects")
+                business_element.appendChild(doc.createTextNode(self._mr_title_suffix.business_projects))
+                e.appendChild(business_element)
+            
+            root.appendChild(e)
+
         if self._contactinfo.bugurl != Wrapper().BUG_URL:
             root.appendChild(doc.createTextNode(""))
             e = doc.createElement("contactinfo")
@@ -1061,6 +1105,12 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         return self._push_options
 
     @property
+    def mr_title_suffix(self) -> Optional[_MrTitleSuffix]:
+        """Return MR title suffix for this manifest."""
+        self._Load()
+        return self._mr_title_suffix
+
+    @property
     def submanifests(self):
         """All submanifests in this manifest."""
         self._Load()
@@ -1239,6 +1289,7 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
         self._remotes = {}
         self._default = None
         self._push_options = None
+        self._mr_title_suffix = None
         self._submanifests = {}
         self._repo_hooks_project = None
         self._superproject = None
@@ -1525,12 +1576,21 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
                         "duplicate push-options in %s" % (self.manifestFile)
                     )
                 self._push_options = self._ParsePushOptions(node)
+            elif node.nodeName == "mr-title-suffix":
+                if self._mr_title_suffix is not None:
+                    raise ManifestParseError(
+                        "duplicate mr-title-suffix in %s" % (self.manifestFile)
+                    )
+                self._mr_title_suffix = self._ParseMrTitleSuffix(node)
 
         if self._default is None:
             self._default = _Default()
 
         if self._push_options is None:
             self._push_options = _PushOptions()
+
+        if self._mr_title_suffix is None:
+            self._mr_title_suffix = _MrTitleSuffix()
 
         submanifest_paths = set()
         for node in itertools.chain(*node_list):
@@ -1915,6 +1975,32 @@ https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
             elif child.nodeName == "business-projects":
                 push_options.business_projects = self._ParsePushOptionsChild(child)
         return push_options
+
+    def _ParseMrTitleSuffix(self, node) -> _MrTitleSuffix:
+        """
+        reads a <mr-title-suffix> element from the manifest file
+        """
+        mr_title_suffix = _MrTitleSuffix()
+        
+        # Parse nested XML format
+        for child in node.childNodes:
+            if child.nodeType != child.ELEMENT_NODE:
+                continue
+            if child.nodeName == "central-ci-project":
+                # Extract text content from the element
+                text_content = ""
+                for text_node in child.childNodes:
+                    if text_node.nodeType == text_node.TEXT_NODE:
+                        text_content += text_node.data
+                mr_title_suffix.central_ci_project = text_content.strip()
+            elif child.nodeName == "business-projects":
+                # Extract text content from the element
+                text_content = ""
+                for text_node in child.childNodes:
+                    if text_node.nodeType == text_node.TEXT_NODE:
+                        text_content += text_node.data
+                mr_title_suffix.business_projects = text_content.strip()
+        return mr_title_suffix
 
     def _ParseNotice(self, node):
         """

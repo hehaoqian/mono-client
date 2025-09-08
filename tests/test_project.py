@@ -17,22 +17,26 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     35 36 37 38 47 48 56 94 95 96
-#     97 98 99 100 101 102 103 104 105 106
+#     35 36 37 38 39 40 41 42 51 52
+#     60 98 99 100 101 102 103 104 105 106
 #     107 108 109 110 111 112 113 114 115 116
 #     117 118 119 120 121 122 123 124 125 126
-#     127 128 129 130 131 132 133 134 135 232
-#     233 234 235 236 237 238 239 240 241 242
-#     243 244 245 246 247 248 249 250 251 252
-#     253 254 255 256 257 258 259 621 622 623
-#     624 625 626 627 628 629 630 631 632 633
-#     634 635 636 637 638 639 640 641 642 643
-#     644 645 646 647 648 649 650 651 652 653
-#     654 655 656 657 658 659 660 661 662 663
+#     127 128 129 130 131 132 133 134 135 136
+#     137 138 139 140 141 142 143 144 145 146
+#     147 148 149 150 151 152 153 154 155 156
+#     157 158 159 160 161 162 163 164 165 166
+#     167 168 169 170 171 172 173 174 175 176
+#     177 178 275 276 277 278 279 280 281 282
+#     283 284 285 286 287 288 289 290 291 292
+#     293 294 295 296 297 298 299 300 301 302
 #     664 665 666 667 668 669 670 671 672 673
 #     674 675 676 677 678 679 680 681 682 683
 #     684 685 686 687 688 689 690 691 692 693
-#     694 695
+#     694 695 696 697 698 699 700 701 702 703
+#     704 705 706 707 708 709 710 711 712 713
+#     714 715 716 717 718 719 720 721 722 723
+#     724 725 726 727 728 729 730 731 732 733
+#     734 735 736 737 738
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -95,6 +99,7 @@ class ProjectTests(unittest.TestCase):
     def test_gitlab_push_options(self):
         merge_request_target_branch = "main"
 
+        # Test basic functionality
         self.assertEqual(
             project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
@@ -105,6 +110,7 @@ class ProjectTests(unittest.TestCase):
             ],
         )
 
+        # Test with draft flag
         self.assertEqual(
             project.Project._GitlabMRCreationPushOptions(
                 target_branch=merge_request_target_branch,
@@ -114,6 +120,43 @@ class ProjectTests(unittest.TestCase):
                 "merge_request.create",
                 f"merge_request.target={merge_request_target_branch}",
                 "merge_request.draft",
+            ],
+        )
+
+        # Test title parameter with various scenarios
+        test_cases = [
+            ("Fix bug in authentication", 'merge_request.title=Fix bug in authentication'),
+            ('Fix "critical" bug', 'merge_request.title=Fix \\"critical\\" bug'),
+            ("Fix bug\nwith newlines", 'merge_request.title=Fix bug with newlines'),
+            ("", None),  # Empty title should be ignored
+            ("   \n\t   ", None),  # Whitespace-only title should be ignored
+        ]
+        
+        for title, expected_title_option in test_cases:
+            result = project.Project._GitlabMRCreationPushOptions(
+                target_branch=merge_request_target_branch,
+                title=title,
+            )
+            expected = [
+                "merge_request.create",
+                f"merge_request.target={merge_request_target_branch}",
+            ]
+            if expected_title_option:
+                expected.append(expected_title_option)
+            self.assertEqual(result, expected)
+
+        # Test all parameters combined
+        self.assertEqual(
+            project.Project._GitlabMRCreationPushOptions(
+                target_branch=merge_request_target_branch,
+                draft=True,
+                title="Draft: Fix authentication bug",
+            ),
+            [
+                "merge_request.create",
+                f"merge_request.target={merge_request_target_branch}",
+                "merge_request.draft",
+                'merge_request.title=Draft: Fix authentication bug',
             ],
         )
 

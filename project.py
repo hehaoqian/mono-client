@@ -17,24 +17,27 @@
 #
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
-#     35 36 37 38 39 40 55 67 78 79
-#     80 81 82 83 84 85 86 87 716 717
-#     718 719 720 721 722 723 724 725 726 727
+#     35 36 37 38 39 40 41 42 43 58
+#     70 81 82 83 84 85 86 87 88 89
+#     90 719 720 721 722 723 724 725 726 727
 #     728 729 730 731 732 733 734 735 736 737
 #     738 739 740 741 742 743 744 745 746 747
-#     748 749 750 751 830 831 832 833 834 835
-#     949 1123 1124 1125 1126 1127 1128 1163 1164 1165
-#     1171 1184 1185 1186 1187 1188 1189 1190 1191 1192
-#     1193 1194 1195 1196 1202 1208 1213 1214 1215 1216
-#     1217 1218 1219 1220 1221 1222 1223 1224 1225 1226
-#     1227 1228 1229 1230 1231 1232 1233 1234 1235 1236
+#     748 749 750 751 752 753 754 833 834 835
+#     836 837 838 952 1126 1127 1128 1129 1130 1131
+#     1166 1167 1168 1174 1187 1188 1189 1190 1191 1192
+#     1193 1194 1195 1196 1197 1198 1199 1200 1201 1202
+#     1203 1204 1205 1206 1207 1208 1209 1210 1211 1212
+#     1213 1214 1215 1216 1217 1218 1219 1225 1231 1236
 #     1237 1238 1239 1240 1241 1242 1243 1244 1245 1246
-#     1247 1248 1249 1250 1251 1252 1253 1519 1596 1597
-#     1598 1600 1601 1602 1603 1604 1605 1606 1607 1608
-#     1609 1610 1611 1612 1613 1614 1615 1616 1828 1888
-#     1912 1913 1914 1917 1920 1921 1922 1923 1924 1925
-#     3153 3833 3872 3873 3874 3875 3888 3889 3890 3891
-#     4199 4448 4519 4521
+#     1247 1248 1249 1250 1251 1252 1253 1254 1255 1256
+#     1257 1258 1259 1260 1261 1262 1263 1264 1265 1266
+#     1267 1268 1269 1270 1271 1272 1273 1274 1275 1276
+#     1277 1278 1279 1280 1281 1282 1548 1625 1626 1627
+#     1629 1630 1631 1632 1633 1634 1635 1636 1637 1638
+#     1639 1640 1641 1642 1643 1644 1645 1857 1917 1941
+#     1942 1943 1946 1949 1950 1951 1952 1953 1954 3182
+#     3862 3901 3902 3903 3904 3917 3918 3919 3920 4228
+#     4477 4548 4550
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -1183,9 +1186,29 @@ class Project(object):
 
         if not dryrun and self.manifest.default.mono_upload_create_mr_for_business_projects:
             push_options = self._AdjustOptionFormatOfTopic(push_options)
+
+            # Add suffix to mr title
+            mr_title = ""
+            if self.manifest.mr_title_suffix and self.manifest.mr_title_suffix.business_projects:
+                try:
+                    base = branch.LocalMerge or self.GetRevisionId()
+                    rb = ReviewableBranch(self, branch, base)
+                    if rb.commits:
+                        first_commit = rb.commits[0]
+                        # commit 格式通常是 "hash message"，我们只要 message 部分
+                        # 例如："65e7829f Fix xxx bug"
+                        if ' ' in first_commit:
+                            mr_title = first_commit.split(' ', 1)[1]
+                        else:
+                            mr_title = first_commit
+                        mr_title += f" {self.manifest.mr_title_suffix.business_projects}"
+                except Exception:
+                    pass
+
             push_options += self._GitlabMRCreationPushOptions(
                 target_branch=dest_branch,
                 draft=wip,
+                title=mr_title,
             )
         
         # Merge push options from manifest `business_projects
@@ -1240,6 +1263,7 @@ class Project(object):
         cls,
         target_branch: str,
         draft: bool = False,
+        title: str = "",
     ) -> List[str]:
         options = [
             "merge_request.create",
@@ -1248,6 +1272,11 @@ class Project(object):
 
         if draft:
             options.append("merge_request.draft")
+        
+        if title:
+            escaped_title = title.replace('"', '\\"').replace('\n', ' ').strip()
+            if escaped_title:
+                options.append(f'merge_request.title={escaped_title}')
 
         return options
 

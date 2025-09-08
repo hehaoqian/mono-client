@@ -153,6 +153,7 @@ class GitlabAPI:
         source_branch: str,
         target_branch: str = "main",
         title: str = "",
+        description: str = "",
         remove_source_branch: bool = True,
         labels: Optional[List[str]] = None,
     ) -> str:
@@ -166,6 +167,7 @@ class GitlabAPI:
             "source_branch": urllib.parse.quote(source_branch),
             "target_branch": urllib.parse.quote(target_branch),
             "title": title,
+            "description": description,
             "remove_source_branch": remove_source_branch,
             "labels": labels,
         }
@@ -203,6 +205,66 @@ class GitlabAPI:
             return True
         
         result = response.read().decode("utf-8")
+        return False
+
+    def GetMR(self, token: str, project_path: str, merge_request_iid: int) -> Optional[Dict]:
+        """
+        Get merge request information.
+        
+        Returns:
+            MR information dict if found, None otherwise
+        """
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests/{merge_request_iid}"
+        
+        response = self.Request(
+            "GET", path, token=token, retry=3
+        )
+        
+        if self._HttpStatusSuccess(response.status):
+            return json.loads(response.read().decode("utf-8"))
+        
+        return None
+
+    def UpdateMR(
+        self,
+        token: str,
+        project_path: str,
+        merge_request_iid: int,
+        title: Optional[str] = None,
+        description: Optional[str] = None,
+        labels: Optional[List[str]] = None,
+        **kwargs
+    ) -> bool:
+        """
+        Update merge request information.
+        
+        Returns:
+            True if updated successfully, False otherwise
+        """
+        path = f"/api/v4/projects/{self.encode_project_path(project_path)}/merge_requests/{merge_request_iid}"
+        
+        payload = {}
+        if title is not None:
+            payload["title"] = title
+        if description is not None:
+            payload["description"] = description
+        if labels is not None:
+            payload["labels"] = labels
+        
+        # Add any additional kwargs to payload
+        payload.update(kwargs)
+        
+        if not payload:
+            return True  # Nothing to update
+        
+        response = self.Request(
+            "PUT", path, token=token,
+            headers={"Content-Type": "application/json"}, body=json.dumps(payload), retry=3
+        )
+        
+        if self._HttpStatusSuccess(response.status):
+            return True
+        
         return False
 
     @classmethod
