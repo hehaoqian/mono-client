@@ -33,12 +33,12 @@
 #     246 247 248 249 250 251 252 253 254 255
 #     256 257 258 259 260 261 262 263 264 265
 #     266 267 268 269 270 271 272 273 274 275
-#     276 277 278 279 280 281 289 290 291 292
-#     293 307 308 324 422 426 442 528 544 545
-#     546 547 548 549 550 551 552 553 554 555
-#     556 557 558 670 671 672 796 831 843 844
-#     845 846 847 848 849 850 851 852 853 854
-#     897 921 925
+#     276 277 278 279 280 281 282 283 284 285
+#     286 287 288 296 297 298 299 300 314 315
+#     331 429 433 449 535 551 552 553 554 555
+#     556 557 558 559 560 561 562 563 564 565
+#     677 678 679 803 838 850 851 852 853 854
+#     855 856 857 858 859 860 861 904 928 932
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -218,12 +218,19 @@ class GitlabCentralCiHelper:
                 branch_name=source_branch_name,
                 ref=target_branch,
             )
+
+            title = f"Auto MR for topic `{topic_name}`"
+            if (self.manifest.mr_title_suffix and self.manifest.mr_title_suffix.central_ci_project):
+                title += f" {self.manifest.mr_title_suffix.central_ci_project}"
+            
             mr_web_url: str = self.gitlab_api.CreateMR(
                 token=access_token,
                 project_path=self.ci_project_path,
                 source_branch=source_branch_name,
                 target_branch=target_branch,
-                title=f"Auto MR for topic `{topic_name}`",
+                title=title,
+                description="此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n"
+                            "由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。",
                 labels=[topic_name],
             )
             is_success = bool(mr_web_url)

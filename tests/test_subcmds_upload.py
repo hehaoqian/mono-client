@@ -11,6 +11,8 @@ from tests.test_manifest_xml import ManifestParseTestCase
 from tests import test_manifest_xml
 
 
+AUTO_MR_DESCRIPTION = "此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。"
+
 class GitlabCentralCiHelperTest(ManifestParseTestCase):
     def test_init(self):
         helper = self.helper()
@@ -61,6 +63,7 @@ class GitlabCentralCiHelperTest(ManifestParseTestCase):
             </manifest>
             """
         )
+        manifest.ToXml()
         helper = upload.GitlabCentralCiHelper(manifest=manifest)
 
         with mock.patch.object(
@@ -404,6 +407,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 source_branch="temp-branch-for-topic-feature1",
                 target_branch="main",
                 title="Auto MR for topic `topic::feature1`",
+                description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature1"],
             )
             mock_create_mr.assert_any_call(
@@ -412,6 +416,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 source_branch="temp-branch-for-topic-feature2",
                 target_branch="main",
                 title="Auto MR for topic `topic::feature2`",
+                description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature2"],
             )
             
@@ -426,6 +431,61 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
             # Verify success messages were printed
             mock_print.assert_any_call("✅ Created MR: https://example.com/mr/123 (topic::feature1)")
             mock_print.assert_any_call("✅ Created MR: https://example.com/mr/123 (topic::feature2)")
+
+    def test_create_mr_with_title_suffix(self):
+        """Test MR creation with mr_title_suffix configuration."""
+        # Create manifest with mr_title_suffix configuration
+        manifest = self.getXmlManifest(
+            """
+            <manifest>
+                <remote name="default-remote" fetch="https://example.com/test-mono" />
+                <default
+                    remote="default-remote"
+                    revision="refs/heads/main"
+                    gitlab-url="https://example.com"
+                    enable-central-ci-pipeline="true"/>
+                <mr-title-suffix>
+                    <central-ci-project>[CI-AUTO]</central-ci-project>
+                </mr-title-suffix>
+                <project name="myproject" />
+            </manifest>
+            """
+        )
+        helper = upload.GitlabCentralCiHelper(manifest=manifest)
+        
+        # Mock branches with topics
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        
+        branches = [mock_branch]
+        topics = ["topic::feature1"]
+        
+        with mock.patch.object(
+            helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            helper, "_GetAccessToken", return_value="valid-token"
+        ), mock.patch.object(
+            helper.gitlab_api, "CreateBranch"
+        ), mock.patch.object(
+            helper.gitlab_api, "CreateMR", return_value="https://example.com/mr/123"
+        ) as mock_create_mr, mock.patch.object(
+            helper.gitlab_api, "CloseMR"
+        ), mock.patch("builtins.print"):
+            
+            helper.CreateMRForCentralCiProject(branches)
+            
+            # Verify CreateMR was called with title suffix
+            mock_create_mr.assert_called_once_with(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                source_branch="temp-branch-for-topic-feature1",
+                target_branch="main",
+                title="Auto MR for topic `topic::feature1` [CI-AUTO]",
+                description=AUTO_MR_DESCRIPTION,
+                labels=["topic::feature1"],
+            )
 
     def test_create_mr_no_topics(self):
         """Test when no topics are found."""
