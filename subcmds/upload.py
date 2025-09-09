@@ -18,8 +18,8 @@
 #     15 16 17 18 19 20 21 22 23 24
 #     25 26 27 28 29 30 31 32 33 34
 #     35 36 37 38 39 40 41 42 43 44
-#     50 51 59 60 61 64 65 133 134 135
-#     136 137 138 139 140 141 142 143 144 145
+#     45 46 47 48 51 55 56 64 65 66
+#     69 70 138 139 140 141 142 143 144 145
 #     146 147 148 149 150 151 152 153 154 155
 #     156 157 158 159 160 161 162 163 164 165
 #     166 167 168 169 170 171 172 173 174 175
@@ -34,16 +34,21 @@
 #     256 257 258 259 260 261 262 263 264 265
 #     266 267 268 269 270 271 272 273 274 275
 #     276 277 278 279 280 281 282 283 284 285
-#     286 287 288 296 297 298 299 300 314 315
-#     331 429 433 449 535 551 552 553 554 555
-#     556 557 558 559 560 561 562 563 564 565
-#     677 678 679 803 838 850 851 852 853 854
-#     855 856 857 858 859 860 861 904 928 932
+#     286 287 288 289 290 291 292 293 294 295
+#     296 297 298 299 300 301 302 303 304 305
+#     306 307 308 309 310 311 312 313 314 315
+#     316 317 318 319 320 321 329 330 331 332
+#     333 347 348 364 462 466 482 568 584 585
+#     586 587 588 589 590 591 592 593 594 595
+#     596 597 598 710 711 712 836 871 883 884
+#     885 886 887 888 889 890 891 892 893 894
+#     937 961 965
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
 import copy
 import functools
+import json
 import optparse
 import re
 import sys
@@ -209,6 +214,15 @@ class GitlabCentralCiHelper:
         if not access_token:
             return
 
+        central_ci_project_mr_options = {}
+        if self.manifest.push_options:
+            central_ci_project_mr_options = self.manifest.push_options.fetch_central_ci_project_mr_options()
+
+        # 确保 assignee_id 是 user_id 而不是 username
+        assignee_id = GitlabCentralCiHelper(self.manifest).GetUserIdByUsername(
+            central_ci_project_mr_options.get("assignee_id")
+        )
+
         for topic_name in topics:
             source_branch_name = f"temp-branch-for-topic-{topic_name.replace('topic::', '')}"
             target_branch = "main"
@@ -219,19 +233,22 @@ class GitlabCentralCiHelper:
                 ref=target_branch,
             )
 
-            title = f"Auto MR for topic `{topic_name}`"
+            title = central_ci_project_mr_options.get("title") or f"Auto MR for topic `{topic_name}`"
             if (self.manifest.mr_title_suffix and self.manifest.mr_title_suffix.central_ci_project):
                 title += f" {self.manifest.mr_title_suffix.central_ci_project}"
-            
+
             mr_web_url: str = self.gitlab_api.CreateMR(
                 token=access_token,
                 project_path=self.ci_project_path,
                 source_branch=source_branch_name,
                 target_branch=target_branch,
                 title=title,
-                description="此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n"
-                            "由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。",
-                labels=[topic_name],
+                description=central_ci_project_mr_options.get("description") or (
+                    "此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n"
+                    "由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。"
+                ),
+                labels=[topic_name] + (central_ci_project_mr_options.get("labels") or []),
+                assignee_id=assignee_id,
             )
             is_success = bool(mr_web_url)
             if is_success:
@@ -284,6 +301,22 @@ class GitlabCentralCiHelper:
             source_branch=source_branch,
         )
         return [label for label in labels if label.startswith("topic::")]
+    
+    def GetUserIdByUsername(self, username: str) -> Optional[int]:
+        if not username:
+            return None
+
+        if username.isdigit():
+            return int(username)
+
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return None
+
+        user_info = self.gitlab_api.GetUser(token=access_token, username=username)
+        if user_info:
+            return user_info.get("id")
+        return None
 
 
 class Upload(InteractiveCommand):

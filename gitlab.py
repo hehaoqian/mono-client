@@ -122,7 +122,23 @@ class GitlabAPI:
             labels.extend(mr_result["labels"])
         return labels
 
+    def GetUser(self, token: str, username: str) -> Optional[Dict]:
+        if not username:
+            return None
 
+        path = "/api/v4/users"
+        params = {
+            "username": username,
+        }
+        response = self.Request(
+            "GET", path, token=token, params=params, retry=3
+        )
+
+        if self._HttpStatusSuccess(response.status):
+            users = json.loads(response.read().decode("utf-8"))
+            if users:
+                return users[0]
+        return None
 
     def _HttpStatusSuccess(self, status: int) -> bool:
         return 200 <= status < 300
@@ -156,6 +172,7 @@ class GitlabAPI:
         description: str = "",
         remove_source_branch: bool = True,
         labels: Optional[List[str]] = None,
+        assignee_id: Optional[int] = None,
     ) -> str:
         """
         Returns:
@@ -169,6 +186,7 @@ class GitlabAPI:
             "title": title,
             "description": description,
             "remove_source_branch": remove_source_branch,
+            "assignee_id": assignee_id,
             "labels": labels,
         }
 
