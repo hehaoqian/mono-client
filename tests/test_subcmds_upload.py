@@ -409,6 +409,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 title="Auto MR for topic `topic::feature1`",
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature1"],
+                assignee_id=None,
             )
             mock_create_mr.assert_any_call(
                 token="valid-token",
@@ -418,6 +419,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 title="Auto MR for topic `topic::feature2`",
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature2"],
+                assignee_id=None,
             )
             
             # Verify CloseMR was called for each MR
@@ -485,6 +487,69 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 title="Auto MR for topic `topic::feature1` [CI-AUTO]",
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature1"],
+                assignee_id=None,
+            )
+
+    def test_create_mr_with_push_options(self):
+        """Test MR creation uses values from <push-options>."""
+        manifest = self.getXmlManifest(
+            """
+            <manifest>
+                <remote name="default-remote" fetch="https://example.com/test-mono" />
+                <default
+                    remote="default-remote"
+                    revision="refs/heads/main"
+                    gitlab-url="https://example.com"
+                    enable-central-ci-pipeline="true"/>
+                <project name="myproject" />
+                <push-options>
+                    <central-ci-project>
+                        <option>merge_request.assign=root</option>
+                        <option>merge_request.title=my-title</option>
+                        <option>merge_request.description=my-description</option>
+                        <option>merge_request.label=l1</option>
+                        <option>merge_request.label=l2</option>
+                    </central-ci-project>
+                </push-options>
+            </manifest>
+            """
+        )
+        helper = upload.GitlabCentralCiHelper(manifest=manifest)
+
+        # Prepare mock branch and topics
+        mock_branch = mock.Mock(spec=ReviewableBranch)
+        mock_branch.name = "feature-branch"
+        mock_branch.project = mock.Mock()
+        mock_branch.project.GitlabPath = "test-mono/project1"
+        branches = [mock_branch]
+        topics = ["topic::feature1"]
+
+        with mock.patch.object(
+            helper, "_FetchTopics", return_value=topics
+        ), mock.patch.object(
+            helper, "_GetAccessToken", return_value="valid-token"
+        ), mock.patch.object(
+            upload.GitlabCentralCiHelper, "GetUserIdByUsername", return_value="123"
+        ), mock.patch.object(
+            helper.gitlab_api, "CreateBranch"
+        ), mock.patch.object(
+            helper.gitlab_api, "CreateMR", return_value="https://example.com/mr/123"
+        ) as mock_create_mr, mock.patch.object(
+            helper.gitlab_api, "CloseMR"
+        ), mock.patch("builtins.print"):
+
+            helper.CreateMRForCentralCiProject(branches)
+
+            # Validate CreateMR parameters come from push-options
+            mock_create_mr.assert_called_once_with(
+                token="valid-token",
+                project_path="test-mono/monorepo-ci-project",
+                source_branch="temp-branch-for-topic-feature1",
+                target_branch="main",
+                title="my-title",
+                description="my-description",
+                labels=["topic::feature1", "l1", "l2"],
+                assignee_id="123",
             )
 
     def test_create_mr_no_topics(self):
