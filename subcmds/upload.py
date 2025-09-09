@@ -44,6 +44,7 @@
 
 import copy
 import functools
+import json
 import optparse
 import re
 import sys
@@ -209,6 +210,15 @@ class GitlabCentralCiHelper:
         if not access_token:
             return
 
+        central_ci_project_mr_options = {}
+        if self.manifest.push_options:
+            central_ci_project_mr_options = self.manifest.push_options.fetch_central_ci_project_mr_options()
+
+        # 确保 assignee_id 是 user_id 而不是 username
+        assignee_id = GitlabCentralCiHelper(self.manifest).GetUserIdByUsername(
+            central_ci_project_mr_options.get("assignee_id")
+        )
+
         for topic_name in topics:
             source_branch_name = f"temp-branch-for-topic-{topic_name.replace('topic::', '')}"
             target_branch = "main"
@@ -219,19 +229,22 @@ class GitlabCentralCiHelper:
                 ref=target_branch,
             )
 
-            title = f"Auto MR for topic `{topic_name}`"
+            title = central_ci_project_mr_options.get("title") or f"Auto MR for topic `{topic_name}`"
             if (self.manifest.mr_title_suffix and self.manifest.mr_title_suffix.central_ci_project):
                 title += f" {self.manifest.mr_title_suffix.central_ci_project}"
-            
+
             mr_web_url: str = self.gitlab_api.CreateMR(
                 token=access_token,
                 project_path=self.ci_project_path,
                 source_branch=source_branch_name,
                 target_branch=target_branch,
                 title=title,
-                description="此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n"
-                            "由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。",
-                labels=[topic_name],
+                description=central_ci_project_mr_options.get("description") or (
+                    "此 MR 由 Mono Client 自动创建，用于在当前仓库操作 Merge all。\n\n"
+                    "由于不包含实际代码改动，创建后会立即自动关闭，以避免影响其他项目的代码合并。"
+                ),
+                labels=[topic_name] + (central_ci_project_mr_options.get("labels") or []),
+                assignee_id=assignee_id,
             )
             is_success = bool(mr_web_url)
             if is_success:
@@ -284,6 +297,20 @@ class GitlabCentralCiHelper:
             source_branch=source_branch,
         )
         return [label for label in labels if label.startswith("topic::")]
+    
+    def GetUserIdByUsername(self, username: str) -> Optional[int]:
+        if not username:
+            return None
+
+        if username.isdigit():
+            return int(username)
+
+        access_token = self._GetAccessToken()
+        if not access_token:
+            return None
+
+        user_info = self.gitlab_api.GetUser(token=access_token, username=username)
+        return user_info or user_info.get("id")
 
 
 class Upload(InteractiveCommand):

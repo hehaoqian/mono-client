@@ -57,7 +57,7 @@ import re
 import sys
 import xml.dom.minidom
 import urllib.parse
-from typing import List, Optional, Dict
+from typing import List, Optional, Dict, Any
 
 import gitc_utils
 from git_config import GitConfig
@@ -223,6 +223,65 @@ class _PushOptions(object):
         except Exception as error:
             print(f"⚠️ Fail to parse ci.variable options of `{self.central_ci_project}`. {error}")
         return variables
+    
+    def fetch_central_ci_project_mr_options(self) -> Dict[str, Any]:
+        """
+        Parse mr options from git push options format to gitlab api format.
+
+        From:
+            <push-options>
+                <central-ci-project>
+                    <option>merge_request.assign=root</option>
+                    <option>merge_request.title=my-title</option>
+                    <option>merge_request.description=my-description</option>
+                    <option>merge_request.label=l1</option>
+                    <option>merge_request.label=l2</option>
+                </central-ci-project>
+            </push-options>
+
+        Returns:
+            {
+                "assignee_id": "root",
+                "title": "title",
+                "description": "description",
+                "labels": ["l1", "l2", "l3"],
+            }
+        """
+        result = {
+            "assignee_id": None,
+            "title": None,
+            "description": None,
+            "labels": [],
+        }
+
+        labels: List[str] = []
+        try:
+            for option in self.central_ci_project:
+                if not option.startswith("merge_request.") or "=" not in option:
+                    continue
+
+                mr_definition = option[len("merge_request.") :]
+                key, value = mr_definition.split("=", 1)
+                key = key.strip().strip('"').strip("'")
+                value = value.strip().strip('"').strip("'")
+
+                allowed_keys = {"assign", "title", "description", "label"}
+                if key not in allowed_keys:
+                    continue
+
+                if key == "assign":
+                    result["assignee_id"] = value
+                elif key == "title":
+                    result["title"] = value
+                elif key == "description":
+                    result["description"] = value
+                elif key == "label":
+                    if value:
+                        result["labels"].append(value)
+        except Exception as error:
+            print(f"⚠️ Fail to parse merge_request options of `{self.central_ci_project}`. {error}")
+
+        return result
 
     def __eq__(self, other):
         if not isinstance(other, _PushOptions):
