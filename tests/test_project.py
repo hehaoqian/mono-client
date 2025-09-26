@@ -175,6 +175,21 @@ class ProjectTests(unittest.TestCase):
             ],
         )
 
+        self.assertEqual(
+            project.Project._AdjustOptionFormatOfTopic([
+                "option1",
+                "option2",
+                "topic::your-topic-name",
+                "option3",
+            ]),
+            [
+                "option1",
+                "option2",
+                "merge_request.label=topic::your-topic-name",
+                "option3",
+            ],
+        )
+
 
 class ReviewableBranchTests(unittest.TestCase):
     """Check ReviewableBranch behavior."""

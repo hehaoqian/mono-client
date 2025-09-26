@@ -1238,7 +1238,7 @@ class Project(object):
         """Adjust the format of the topic option for GitLab.
 
         Input: [
-            "topic=topic_name",
+            "topic=topic_name", # or "topic::topic_name"
             "others_options",
         ]
 
@@ -1253,6 +1253,8 @@ class Project(object):
             if option.startswith("topic="):
                 topic_name = option.split("topic=")[1]
                 new_push_options.append(f"merge_request.label=topic::{topic_name}")
+            elif option.startswith("topic::"):
+                new_push_options.append(f"merge_request.label={option}")
             else:
                 new_push_options.append(option)
 
