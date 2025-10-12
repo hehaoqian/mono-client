@@ -173,6 +173,7 @@ class GitlabAPI:
         remove_source_branch: bool = True,
         labels: Optional[List[str]] = None,
         assignee_id: Optional[int] = None,
+        skip_mono_central_pipeline: bool = True,
     ) -> str:
         """
         Returns:
@@ -188,6 +189,7 @@ class GitlabAPI:
             "remove_source_branch": remove_source_branch,
             "assignee_id": assignee_id,
             "labels": labels,
+            "skip_mono_central_pipeline": skip_mono_central_pipeline,
         }
 
         response = self.Request(
