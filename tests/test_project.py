@@ -109,6 +109,7 @@ class ProjectTests(unittest.TestCase):
             [
                 "merge_request.create",
                 f"merge_request.target={merge_request_target_branch}",
+                "merge_request.skip_mono_central_pipeline",
             ],
         )
 
@@ -121,6 +122,7 @@ class ProjectTests(unittest.TestCase):
             [
                 "merge_request.create",
                 f"merge_request.target={merge_request_target_branch}",
+                "merge_request.skip_mono_central_pipeline",
                 "merge_request.draft",
             ],
         )
@@ -142,6 +144,7 @@ class ProjectTests(unittest.TestCase):
             expected = [
                 "merge_request.create",
                 f"merge_request.target={merge_request_target_branch}",
+                "merge_request.skip_mono_central_pipeline",
             ]
             if expected_title_option:
                 expected.append(expected_title_option)
@@ -157,6 +160,7 @@ class ProjectTests(unittest.TestCase):
             [
                 "merge_request.create",
                 f"merge_request.target={merge_request_target_branch}",
+                "merge_request.skip_mono_central_pipeline",
                 "merge_request.draft",
                 'merge_request.title=Draft: Fix authentication bug',
             ],
