@@ -410,6 +410,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature1"],
                 assignee_id=None,
+                squash=False,
             )
             mock_create_mr.assert_any_call(
                 token="valid-token",
@@ -420,6 +421,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature2"],
                 assignee_id=None,
+                squash=False,
             )
             
             # Verify CloseMR was called for each MR
@@ -488,6 +490,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 description=AUTO_MR_DESCRIPTION,
                 labels=["topic::feature1"],
                 assignee_id=None,
+                squash=False,
             )
 
     def test_create_mr_with_push_options(self):
@@ -550,6 +553,7 @@ class CreateMRForCentralCiProjectTest(ManifestParseTestCase):
                 description="my-description",
                 labels=["topic::feature1", "l1", "l2"],
                 assignee_id="123",
+                squash=False,
             )
 
     def test_create_mr_no_topics(self):
