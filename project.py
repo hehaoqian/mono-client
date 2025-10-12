@@ -1270,6 +1270,7 @@ class Project(object):
         options = [
             "merge_request.create",
             f"merge_request.target={target_branch}",
+            "merge_request.skip_mono_central_pipeline",
         ]
 
         if draft:
