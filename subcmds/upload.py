@@ -249,6 +249,7 @@ class GitlabCentralCiHelper:
                 ),
                 labels=[topic_name] + (central_ci_project_mr_options.get("labels") or []),
                 assignee_id=assignee_id,
+                squash=central_ci_project_mr_options.get("squash") or False,
             )
             is_success = bool(mr_web_url)
             if is_success:

@@ -243,6 +243,7 @@ class _PushOptions(object):
                     <option>merge_request.description=my-description</option>
                     <option>merge_request.label=l1</option>
                     <option>merge_request.label=l2</option>
+                    <option>merge_request.squash</option>
                 </central-ci-project>
             </push-options>
 
@@ -252,6 +253,7 @@ class _PushOptions(object):
                 "title": "title",
                 "description": "description",
                 "labels": ["l1", "l2", "l3"],
+                "squash": True,
             }
         """
         result = {
@@ -259,11 +261,14 @@ class _PushOptions(object):
             "title": None,
             "description": None,
             "labels": [],
+            "squash": False,
         }
 
         labels: List[str] = []
         try:
             for option in self.central_ci_project:
+                if option == "merge_request.squash":
+                    option = "merge_request.squash=True"
                 if not option.startswith("merge_request.") or "=" not in option:
                     continue
 
@@ -272,7 +277,7 @@ class _PushOptions(object):
                 key = key.strip().strip('"').strip("'")
                 value = value.strip().strip('"').strip("'")
 
-                allowed_keys = {"assign", "title", "description", "label"}
+                allowed_keys = {"assign", "title", "description", "label", "squash"}
                 if key not in allowed_keys:
                     continue
 
@@ -285,6 +290,8 @@ class _PushOptions(object):
                 elif key == "label":
                     if value:
                         result["labels"].append(value)
+                elif key == "squash":
+                    result["squash"] = True
         except Exception as error:
             print(f"⚠️ Fail to parse merge_request options of `{self.central_ci_project}`. {error}")
 
