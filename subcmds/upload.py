@@ -37,12 +37,12 @@
 #     286 287 288 289 290 291 292 293 294 295
 #     296 297 298 299 300 301 302 303 304 305
 #     306 307 308 309 310 311 312 313 314 315
-#     316 317 318 319 320 321 329 330 331 332
-#     333 347 348 364 462 466 482 568 584 585
+#     316 317 318 319 320 321 322 330 331 332
+#     333 334 348 349 365 463 467 483 569 585
 #     586 587 588 589 590 591 592 593 594 595
-#     596 597 598 710 711 712 836 871 883 884
+#     596 597 598 599 711 712 713 837 872 884
 #     885 886 887 888 889 890 891 892 893 894
-#     937 961 965
+#     895 938 962 966
 #
 # These modified lines apply to the `JIHU_LICENSE` file in the current repository.
 
@@ -249,6 +249,7 @@ class GitlabCentralCiHelper:
                 ),
                 labels=[topic_name] + (central_ci_project_mr_options.get("labels") or []),
                 assignee_id=assignee_id,
+                squash=central_ci_project_mr_options.get("squash") or False,
             )
             is_success = bool(mr_web_url)
             if is_success:

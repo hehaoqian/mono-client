@@ -174,6 +174,7 @@ class GitlabAPI:
         labels: Optional[List[str]] = None,
         assignee_id: Optional[int] = None,
         skip_mono_central_pipeline: bool = True,
+        squash: bool = False,
     ) -> str:
         """
         Returns:
@@ -190,6 +191,7 @@ class GitlabAPI:
             "assignee_id": assignee_id,
             "labels": labels,
             "skip_mono_central_pipeline": skip_mono_central_pipeline,
+            "squash": squash,
         }
 
         response = self.Request(

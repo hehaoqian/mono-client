@@ -20,6 +20,7 @@ class TestPushOptionsMrOptions(unittest.TestCase):
             "title": None,
             "description": None,
             "labels": [],
+            "squash": False,
         }
         self.assertEqual(self.push_options.fetch_central_ci_project_mr_options(), expected)
 
@@ -71,6 +72,7 @@ class TestPushOptionsMrOptions(unittest.TestCase):
             "title": "hello",
             "description": "desc",
             "labels": ["bug"],
+            "squash": False,
         }
         self.assertEqual(self.push_options.fetch_central_ci_project_mr_options(), expected)
 
