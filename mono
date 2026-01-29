@@ -177,7 +177,6 @@ import shlex
 import subprocess
 import sys
 
-
 # These should never be newer than the main.py version since this needs to be a
 # bit more flexible with older systems.  See that file for more details on the
 # versions we select.
@@ -269,7 +268,7 @@ def check_python_version():
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
-            (output, _) = proc.communicate()
+            output, _ = proc.communicate()
             python3_ver = tuple(int(x) for x in output.decode("utf-8").split())
         except (OSError, subprocess.CalledProcessError):
             python3_ver = None
@@ -741,7 +740,7 @@ def run_command(cmd, **kwargs):
 
     # Run & package the results.
     proc = subprocess.Popen(cmd, **kwargs)
-    (stdout, stderr) = proc.communicate(input=cmd_input)
+    stdout, stderr = proc.communicate(input=cmd_input)
     dbg = ": " + " ".join(cmd)
     if cmd_input is not None:
         dbg += " 0<|"
@@ -1604,8 +1603,7 @@ def _NotInstalled():
 def _NoCommands(cmd):
     print(
         """error: command '%s' requires mono to be installed first.
-        Use "mono init" to install it here."""
-        % cmd,
+        Use "mono init" to install it here.""" % cmd,
         file=sys.stderr,
     )
     sys.exit(1)
